@@ -542,6 +542,14 @@ static void gtp_touch_down(struct goodix_ts_data* ts,s32 id,s32 x,s32 y,s32 w)
     y = ts->abs_y_max - y;
 #endif
 
+    /*
+     * Android maps 0..abs_max onto the panel, so a raw 0 or abs_max lands
+     * one pixel past the far edge after rotation. The firmware clamps edge
+     * touches to 0: keep them one step inside.
+     */
+    x = clamp_t(s32, x, 1, ts->abs_x_max - 1);
+    y = clamp_t(s32, y, 1, ts->abs_y_max - 1);
+
 #if GTP_ICS_SLOT_REPORT
     input_mt_slot(ts->input_dev, id);
     input_report_abs(ts->input_dev, ABS_MT_TRACKING_ID, id);
@@ -648,7 +656,10 @@ static void gtp_pen_down(s32 x, s32 y, s32 w, s32 id)
 #if GTP_INVERT_Y
     y = ts->abs_y_max - y;
 #endif
-    
+
+    x = clamp_t(s32, x, 1, ts->abs_x_max - 1);
+    y = clamp_t(s32, y, 1, ts->abs_y_max - 1);
+
     input_report_key(ts->pen_dev, BTN_TOOL_PEN, 1);
 #if GTP_ICS_SLOT_REPORT
     input_mt_slot(ts->pen_dev, id);
