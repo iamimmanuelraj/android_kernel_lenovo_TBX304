@@ -7560,6 +7560,13 @@ static int fg_init_irqs(struct fg_chip *chip)
 #if !defined(CONFIG_MACH_LENOVO_TBX304)
 			enable_irq_wake(chip->soc_irq[FULL_SOC].irq);
 			chip->full_soc_irq_enabled = true;
+#else
+			/*
+			 * full_soc_irq_enabled stays false here, so keep the
+			 * IRQ disabled to match; status_change_work enables it
+			 * when charging starts.
+			 */
+			disable_irq(chip->soc_irq[FULL_SOC].irq);
 #endif
 
 			if (!chip->use_vbat_low_empty_soc) {
