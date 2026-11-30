@@ -19,6 +19,7 @@
  */
 
 #include <linux/irq.h>
+#include <linux/gpio/driver.h>
 #include "gt9xx.h"
 
 #if GTP_ICS_SLOT_REPORT
@@ -37,6 +38,56 @@ struct i2c_client * i2c_connect_client = NULL;
 char hw_info[50];
 int gtp_rst_gpio;
 int gtp_int_gpio;
+
+/*
+ * The INT line is also the reset handshake line (I2C address select, INT
+ * sync, doze wakeup). Once the IRQ is requested gpiolib marks the line as
+ * an IRQ and refuses to drive it ("tried to set a GPIO tied to an IRQ as
+ * output"), so every reset after probe ran without the handshake and the
+ * controller could stay silent after a screen-on. Lift the mark while the
+ * driver drives the line and put it back once the line is an input again.
+ */
+static bool gtp_int_irq_requested;
+static bool gtp_int_irq_locked;
+
+static struct gpio_chip *gtp_int_chip(unsigned int *offset)
+{
+    struct gpio_desc *desc = gpio_to_desc(gtp_int_gpio);
+    struct gpio_chip *chip = desc ? gpiod_to_chip(desc) : NULL;
+
+    if (chip)
+        *offset = gtp_int_gpio - chip->base;
+    return chip;
+}
+
+void gtp_gpio_output(int pin, int level)
+{
+    struct gpio_chip *chip;
+    unsigned int offset;
+
+    if (pin == gtp_int_gpio && gtp_int_irq_locked)
+    {
+        chip = gtp_int_chip(&offset);
+        if (chip)
+            gpio_unlock_as_irq(chip, offset);
+        gtp_int_irq_locked = false;
+    }
+    gpio_direction_output(pin, level);
+}
+
+void gtp_gpio_input(int pin)
+{
+    struct gpio_chip *chip;
+    unsigned int offset;
+
+    gpio_direction_input(pin);
+    if (pin == gtp_int_gpio && gtp_int_irq_requested && !gtp_int_irq_locked)
+    {
+        chip = gtp_int_chip(&offset);
+        if (chip && !gpio_lock_as_irq(chip, offset))
+            gtp_int_irq_locked = true;
+    }
+}
 u8 config[GTP_CONFIG_MAX_LENGTH + GTP_ADDR_LENGTH]
                 = {GTP_REG_CONFIG_DATA >> 8, GTP_REG_CONFIG_DATA & 0xff};
 
@@ -2012,6 +2063,9 @@ static s8 gtp_request_irq(struct goodix_ts_data *ts)
     }
     else 
     {
+        /* request_irq() marked the INT line as an IRQ */
+        gtp_int_irq_requested = true;
+        gtp_int_irq_locked = true;
         gtp_irq_disable(ts);
         ts->use_irq = 1;
         return 0;
