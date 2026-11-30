@@ -1793,39 +1793,46 @@ static s32 gtp_init_panel(struct goodix_ts_data *ts)
 
 }
 
+/*
+ * The text used to be sprintf()ed straight into the __user buffer, which
+ * ignores the buffer size and panics on this kernel ("Accessing user space
+ * memory outside uaccess.h routines"). Build it in a kernel buffer and copy
+ * it out instead.
+ */
 static ssize_t gt91xx_config_read_proc(struct file *file, char __user *page, size_t size, loff_t *ppos)
 {
-    char *ptr = page;
     char temp_data[GTP_CONFIG_MAX_LENGTH + 2] = {0x80, 0x47};
+    const size_t buf_len = PAGE_SIZE;
+    ssize_t ret;
+    char *buf;
+    int len = 0;
     int i;
-    
-    if (*ppos)
-    {
-        return 0;
-    }
-    ptr += sprintf(ptr, "==== GT9XX config init value====\n");
 
+    buf = kzalloc(buf_len, GFP_KERNEL);
+    if (!buf)
+        return -ENOMEM;
+
+    len += scnprintf(buf + len, buf_len - len, "==== GT9XX config init value====\n");
     for (i = 0 ; i < GTP_CONFIG_MAX_LENGTH ; i++)
     {
-        ptr += sprintf(ptr, "0x%02X ", config[i + 2]);
-
+        len += scnprintf(buf + len, buf_len - len, "0x%02X ", config[i + 2]);
         if (i % 8 == 7)
-            ptr += sprintf(ptr, "\n");
+            len += scnprintf(buf + len, buf_len - len, "\n");
     }
+    len += scnprintf(buf + len, buf_len - len, "\n");
 
-    ptr += sprintf(ptr, "\n");
-
-    ptr += sprintf(ptr, "==== GT9XX config real value====\n");
+    len += scnprintf(buf + len, buf_len - len, "==== GT9XX config real value====\n");
     gtp_i2c_read(i2c_connect_client, temp_data, GTP_CONFIG_MAX_LENGTH + 2);
     for (i = 0 ; i < GTP_CONFIG_MAX_LENGTH ; i++)
     {
-        ptr += sprintf(ptr, "0x%02X ", temp_data[i+2]);
-
+        len += scnprintf(buf + len, buf_len - len, "0x%02X ", temp_data[i + 2]);
         if (i % 8 == 7)
-            ptr += sprintf(ptr, "\n");
+            len += scnprintf(buf + len, buf_len - len, "\n");
     }
-    *ppos += ptr - page;
-    return (ptr - page);
+
+    ret = simple_read_from_buffer(page, size, ppos, buf, len);
+    kfree(buf);
+    return ret;
 }
 
 static ssize_t gt91xx_config_write_proc(struct file *filp, const char __user *buffer, size_t count, loff_t *off)
