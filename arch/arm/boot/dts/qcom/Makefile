@@ -195,8 +195,6 @@ dtb-$(CONFIG_ARCH_MSM8937) += msm8937-rumi.dtb \
 
 
 ifeq ($(CONFIG_MACH_LENOVO_MSM8917),y)
-dtb-$(CONFIG_MACH_LENOVO_TB8504) += \
-        tb8504-msm8917-pmi8937-qrd-sku5.dtb
 dtb-$(CONFIG_MACH_LENOVO_TBX304) += \
         tbx304-msm8917-pmi8937-qrd-sku5.dtb
 else
@@ -245,21 +243,6 @@ dtb-$(CONFIG_ARCH_MSM8940) += msm8940-pmi8937-cdp.dtb \
 	msm8940-pmi8940-rcm.dtb \
 	msm8940-pmi8940-qrd-sku7.dtb
 
-ifeq ($(CONFIG_MACH_LENOVO_MSM8953),y)
-dtb-$(CONFIG_MACH_LENOVO_KUNTAO) += \
-	msm8953-kuntao-p0.dtb \
-	msm8953-kuntao-p2b1.dtb
-dtb-$(CONFIG_MACH_LENOVO_TB8703) += \
-        tb8703-apq8053-mtp.dtb \
-        tb8703-msm8953-mtp.dtb
-dtb-$(CONFIG_MACH_LENOVO_TB8704) += \
-        tb8704-apq8053-mtp.dtb \
-        tb8704-msm8953-mtp.dtb
-dtb-$(CONFIG_MACH_LENOVO_TB8804) += \
-        tb8804-msm8953-mtp.dtb
-dtb-$(CONFIG_MACH_LENOVO_TBX704) += \
-        tbx704-msm8953-qrd.dtb
-else
 dtb-$(CONFIG_ARCH_MSM8953) += msm8953-sim.dtb \
 	msm8953-rumi.dtb \
 	msm8953-cdp.dtb \
@@ -287,7 +270,6 @@ dtb-$(CONFIG_ARCH_MSM8953) += msm8953-sim.dtb \
 	msm8953-pmi8937-mtp.dtb \
 	msm8953-pmi8940-ext-codec-mtp.dtb \
 	msm8953-pmi8937-ext-codec-mtp.dtb
-endif
 
 dtb-$(CONFIG_ARCH_SDM450) += sdm450-rcm.dtb \
 	sdm450-cdp.dtb \
