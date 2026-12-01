@@ -679,7 +679,7 @@ static void msm_sensor_fill_sensor_info(struct msm_sensor_ctrl_t *s_ctrl,
 	strlcpy(entity_name, s_ctrl->msm_sd.sd.entity.name, MAX_SENSOR_NAME);
 }
 
-#if defined(CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304L)
 /* add sensor info for factory mode
    begin
 */

@@ -169,7 +169,7 @@ enum usb_chg_type {
 	USB_DCP_CHARGER,
 	USB_CDP_CHARGER,
 	USB_PROPRIETARY_CHARGER,
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 	USB_UNSUPPORTED_CHARGER,
 #else
 	USB_FLOATED_CHARGER,
@@ -220,7 +220,7 @@ enum usb_ctrl {
 	NUM_CTRL,
 };
 
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 enum floated_chg_type {
 	FLOATING_AS_SDP = 0,
 	FLOATING_AS_DCP,
@@ -324,7 +324,7 @@ struct msm_otg_platform_data {
 	bool delay_lpm_on_disconnect;
 	bool dp_manual_pullup;
 	bool enable_sec_phy;
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 	enum floated_chg_type enable_floated_charger;
 #endif
 	struct msm_bus_scale_pdata *bus_scale_table;
@@ -487,7 +487,7 @@ struct msm_otg {
 	uint32_t bus_perf_client;
 	bool mhl_enabled;
 	bool host_bus_suspend;
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 	bool is_ext_chg_detected;
 #endif
 	bool device_bus_suspend;

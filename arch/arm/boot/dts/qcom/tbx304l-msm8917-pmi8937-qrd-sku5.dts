@@ -27,4 +27,4 @@
 	qcom,model = "msm8917-sku5-snd-card";
 };
 
-#include "tbx304/tbx304-overlay.dtsi"
+#include "tbx304l/tbx304l-overlay.dtsi"

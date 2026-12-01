@@ -49,7 +49,7 @@
 extern int g_chargerState;
 //***************************PART1:ON/OFF define*******************************
 #define GTP_CUSTOM_CFG        1	   
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 #define GTP_CHANGE_X2Y        0	   //swap x y
 #define GTP_INVERT_X          0	   //invert x
 #define GTP_INVERT_Y          0	   //invert y
@@ -168,7 +168,7 @@ extern int gtp_int_gpio;
 */
 // TODO: define your own default or for Sensor_ID == 0 config here. 
 // The predefined one is just a sample config, which is not suitable for your tp in most cases.
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 #define CTP_CFG_GROUP0 {\
         0x45,0x20,0x03,0x00,0x05,0x0A,0x04,0x00,0x11,0x08,0x28,\
         0x05,0x50,0x32,0x33,0x25,0x00,0x00,0x00,0x00,0x22,0x22,\
@@ -214,7 +214,7 @@ extern int gtp_int_gpio;
     }
 
 // TODO: define your config for Sensor_ID == 2 here, if needed
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 #define CTP_CFG_GROUP2 {\
         0x45,0x20,0x03,0x00,0x05,0x0A,0x04,0x00,0x11,0x08,0x28,\
         0x05,0x50,0x32,0x33,0x25,0x00,0x00,0x00,0x00,0x22,0x22,\
@@ -284,7 +284,7 @@ void gtp_gpio_output(int pin, int level);
 
 // STEP_3(optional): Specify your special config info if needed
 #if GTP_CUSTOM_CFG
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
   #define GTP_MAX_HEIGHT   1280
   #define GTP_MAX_WIDTH    800
 #else

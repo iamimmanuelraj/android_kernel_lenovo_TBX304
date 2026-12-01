@@ -39,7 +39,7 @@
 #include <linux/msm_bcl.h>
 #include <linux/ktime.h>
 #include <linux/pmic-voter.h>
-#if defined(CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304L)
 #include "couloMeter.h"  //stone add
 
 ///* stone add for debug start *///
@@ -157,7 +157,7 @@ struct smbchg_chip {
 	bool				cfg_chg_led_sw_ctrl;
 	bool				vbat_above_headroom;
 	bool				force_aicl_rerun;
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 	bool				use_fg_usbid;
 #endif
 	bool				hvdcp3_supported;
@@ -172,7 +172,7 @@ struct smbchg_chip {
 	struct delayed_work		parallel_en_work;
 	struct dentry			*debug_root;
 	struct smbchg_version_tables	tables;
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 	int				custom_cable_max_ma;
 	struct delayed_work		otg_detect_work;
 #endif
@@ -201,7 +201,7 @@ struct smbchg_chip {
 	int				max_pulse_allowed;
 	int				wake_reasons;
 	int				previous_soc;
-#if defined(CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304L)
 	int                           last_soc;
 	ktime_t                  last_time;
 #endif
@@ -227,7 +227,7 @@ struct smbchg_chip {
 	u32				wa_flags;
 	int				usb_icl_delta;
 	bool				typec_dfp;
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 	bool				custom_cable_detected;
 #endif
 
@@ -264,7 +264,7 @@ struct smbchg_chip {
 	int				otg_oc_irq;
 	int				aicl_done_irq;
 	int				usbid_change_irq;
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 	u32				usbid_res_kohm;
 #endif
 	int				chg_error_irq;
@@ -290,7 +290,7 @@ struct smbchg_chip {
 	struct mutex			therm_lvl_lock;
 	struct mutex			usb_set_online_lock;
 	struct mutex			pm_lock;
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 	struct mutex			otg_en_lock;
 	struct mutex			fg_usbid_lock;
 #endif
@@ -508,7 +508,7 @@ module_param_named(
 	wipower_dcin_hyst_uv, wipower_dcin_hyst_uv,
 	int, S_IRUSR | S_IWUSR
 );
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 static int smbchg_change_usb_supply_type(struct smbchg_chip *chip,
 					enum power_supply_type type);
 #endif
@@ -529,7 +529,7 @@ static int smbchg_change_usb_supply_type(struct smbchg_chip *chip,
 			pr_debug_ratelimited(fmt, ##__VA_ARGS__);	\
 	} while (0)
 
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 static void dump_regs(struct smbchg_chip *chip);
 #endif
 
@@ -946,7 +946,7 @@ static void read_usb_type(struct smbchg_chip *chip, char **usb_type_name,
 		return;
 	}
 	{
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 		mutex_lock(&chip->fg_usbid_lock);
 		if (chip->custom_cable_detected) {
 			*usb_type_name = "DCP";
@@ -1121,7 +1121,7 @@ static int get_property_from_fg(struct smbchg_chip *chip,
 #define DEFAULT_BATT_CAPACITY	50
 static int get_prop_batt_capacity(struct smbchg_chip *chip)
 {
-#if defined (CONFIG_MACH_LENOVO_TBX304)
+#if defined (CONFIG_MACH_LENOVO_TBX304L)
         int capacity; int capacity_int; int rc;  //s64 elapsed_us ;
         ktime_t now;
 
@@ -1597,11 +1597,11 @@ static int smbchg_charging_en(struct smbchg_chip *chip, bool en)
 }
 
 #define CMD_IL			0x40
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 #define TR_RID_REG		0xFA
 #endif
 #define USBIN_SUSPEND_BIT	BIT(4)
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 #define RID_ALG_BIT		BIT(4)
 #endif
 #define CURRENT_100_MA		100
@@ -4088,7 +4088,7 @@ static int rerun_apsd(struct smbchg_chip *chip);
 void update_usb_status(struct smbchg_chip *chip, bool usb_present, bool force);
 #define HVDCP_NOTIFY_MS		2500
 
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 #define OTG_RESISTANCE_OFFSET           0
 #define CUSTOM_CABLE_RESISTANCE_KOHM    20
 #define CUSTOM_CABLE_RESISTANCE_KOHM_50    50
@@ -4317,7 +4317,7 @@ static int smbchg_otg_regulator_enable(struct regulator_dev *rdev)
         int rc = 0;
         struct smbchg_chip *chip = rdev_get_drvdata(rdev);
 
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
         pr_err("lvchen!!!smbchg_otg_regulator_enable enter!!!");
         if (chip->use_fg_usbid &&
                 (PERCENT_BOUND(chip->usbid_res_kohm,CUSTOM_CABLE_RESISTANCE_KOHM, 5)
@@ -4364,7 +4364,7 @@ static int smbchg_otg_regulator_disable(struct regulator_dev *rdev)
 	int rc = 0;
 	struct smbchg_chip *chip = rdev_get_drvdata(rdev);
 
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
         pr_err("lvchen!!!smbchg_otg_regulator_disable enter!!!");
         if (PERCENT_BOUND(chip->usbid_res_kohm,CUSTOM_CABLE_RESISTANCE_KOHM, 5)
                 || PERCENT_BOUND(chip->usbid_res_kohm,CUSTOM_CABLE_RESISTANCE_KOHM_50, 5)) {
@@ -5092,7 +5092,7 @@ static int smbchg_change_usb_supply_type(struct smbchg_chip *chip,
 	else
 		current_limit_ma = smbchg_default_dcp_icl_ma;
 
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 	 /* Custom cable handling */
 	if (chip->custom_cable_detected)
 		current_limit_ma = chip->custom_cable_max_ma;
@@ -6515,7 +6515,7 @@ static void smbchg_external_power_changed(struct power_supply *psy)
 			schedule_delayed_work(&chip->hvdcp_det_work,
 				msecs_to_jiffies(HVDCP_NOTIFY_MS));
 	}
-#ifndef CONFIG_MACH_LENOVO_TBX304
+#ifndef CONFIG_MACH_LENOVO_TBX304L
 	if (usb_supply_type != POWER_SUPPLY_TYPE_USB)
 		goto  skip_current_for_non_sdp;
 #endif
@@ -6528,7 +6528,7 @@ static void smbchg_external_power_changed(struct power_supply *psy)
 				current_limit);
 	if (rc < 0)
 		pr_err("Couldn't update USB PSY ICL vote rc=%d\n", rc);
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 	if (chip->custom_cable_detected)
 	{
 		rc = smbchg_masked_write(chip, chip->usb_chgpth_base + CMD_IL, BIT(2), BIT(2));
@@ -6710,7 +6710,7 @@ static int smbchg_battery_get_property(struct power_supply *psy,
 {
 	struct smbchg_chip *chip = container_of(psy,
 				struct smbchg_chip, batt_psy);
-#if defined(CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304L)
 	static int hottempshutdown_flag = 0;
 #endif
 
@@ -6820,7 +6820,7 @@ static int smbchg_battery_get_property(struct power_supply *psy,
 	default:
 		return -EINVAL;
 	}
-#if defined(CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304L)
 	if ((hottempshutdown_flag == 0)&&(get_prop_batt_temp(chip) > 591))
 	{
 		hottempshutdown_flag = 1;
@@ -6965,7 +6965,7 @@ static irqreturn_t batt_warm_handler(int irq, void *_chip)
 {
 	struct smbchg_chip *chip = _chip;
 	u8 reg = 0;
-#if defined(CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304L)
 	int rc;
 	/* set the warm float voltage compensation,set the warm float voltage to 4.24V */
 	if (chip->float_voltage_comp != -EINVAL) {
@@ -6992,7 +6992,7 @@ static irqreturn_t batt_cool_handler(int irq, void *_chip)
 {
 	struct smbchg_chip *chip = _chip;
 	u8 reg = 0;
-#if defined(CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304L)
 	int rc;
 	/* set the cool float voltage compensation ,set the cool float voltage to 4.4V*/
 	rc = smbchg_float_voltage_comp_set(chip,0);
@@ -7010,7 +7010,7 @@ static irqreturn_t batt_cool_handler(int irq, void *_chip)
 	return IRQ_HANDLED;
 }
 
-#if defined(CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304L)
 extern void export_do_msm_poweroff(void);
 #endif
 static irqreturn_t batt_pres_handler(int irq, void *_chip)
@@ -7020,14 +7020,14 @@ static irqreturn_t batt_pres_handler(int irq, void *_chip)
 
 	smbchg_read(chip, &reg, chip->bat_if_base + RT_STS, 1);
 	chip->batt_present = !(reg & BAT_MISSING_BIT);
-#if defined(CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304L)
 	pr_err("lvchen------batt_pres = %d\n",chip->batt_present);
 #endif
 	pr_smb(PR_INTERRUPT, "triggered: 0x%02x\n", reg);
 	if (chip->psy_registered)
 		power_supply_changed(&chip->batt_psy);
 	smbchg_charging_status_change(chip);
-#if defined(CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304L)
 	if (chip->batt_present == 0)
 		export_do_msm_poweroff();
 #endif
@@ -7283,7 +7283,7 @@ static irqreturn_t usbin_uv_handler(int irq, void *_chip)
 	else
 		complete_all(&chip->usbin_uv_lowered);
 
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 	if (chip->hvdcp_3_det_ignore_uv || chip->custom_cable_detected)
 #else
 	if (chip->hvdcp_3_det_ignore_uv)
@@ -7352,7 +7352,7 @@ static irqreturn_t src_detect_handler(int irq, void *_chip)
 	bool usb_present = is_usb_present(chip);
 	bool src_detect = is_src_detect_high(chip);
 	int rc;
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 	u32 usbid_res_kohm; 
 #endif
 	pr_smb(PR_STATUS,
@@ -7369,7 +7369,7 @@ static irqreturn_t src_detect_handler(int irq, void *_chip)
 	if (chip->hvdcp_3_det_ignore_uv) {
 		goto out;
 	}
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 	if(!(chip->custom_cable_detected))
 	{
 		rc = get_property_from_fg(chip, POWER_SUPPLY_PROP_USBID_RESISTANCE,
@@ -7543,12 +7543,12 @@ static irqreturn_t usbid_change_handler(int irq, void *_chip)
 {
 	struct smbchg_chip *chip = _chip;
 	bool otg_present;
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 	int rc;
 #endif
 	pr_smb(PR_INTERRUPT, "triggered\n");
 
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 	if (chip->use_fg_usbid) {
 		cancel_delayed_work_sync(&chip->otg_detect_work);
 		rc = fg_usbid_config_handler(chip);
@@ -7697,7 +7697,7 @@ static inline int get_bpd(const char *name)
 #define VCHG_INPUT_CURRENT_BIT		BIT(3)
 #define CFG_AFVC			0xF6
 #define VFLOAT_COMP_ENABLE_MASK		SMB_MASK(2, 0)
-#ifndef CONFIG_MACH_LENOVO_TBX304
+#ifndef CONFIG_MACH_LENOVO_TBX304L
 #define TR_RID_REG			0xFA
 #endif
 #define FG_INPUT_FET_DELAY_BIT		BIT(3)
@@ -7777,7 +7777,7 @@ static int smbchg_hw_init(struct smbchg_chip *chip)
 	pr_smb(PR_STATUS, "Charger Revision DIG: %d.%d; ANA: %d.%d\n",
 			chip->revision[DIG_MAJOR], chip->revision[DIG_MINOR],
 			chip->revision[ANA_MAJOR], chip->revision[ANA_MINOR]);
-#if defined(CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304L)
 	//Disbale ESR
 	smbchg_sec_masked_write(chip,chip->misc_base + 0xF6,BIT(7),BIT(7));
 #endif
@@ -7849,7 +7849,7 @@ static int smbchg_hw_init(struct smbchg_chip *chip)
 		return rc;
 	}
 
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 	if (chip->use_fg_usbid) {
 		rc = smbchg_sec_masked_write(chip,
 			chip->usb_chgpth_base + TR_RID_REG, RID_ALG_BIT, 0);
@@ -8415,7 +8415,7 @@ static int smb_parse_dt(struct smbchg_chip *chip)
 	OF_PROP_READ(chip, chip->vchg_adc_channel,
 			"vchg-adc-channel-id", rc, 1);
 
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 	if (of_property_read_bool(node, "qcom,use-fg-usbid")) {
 		chip->use_fg_usbid = true;
 		OF_PROP_READ(chip, chip->custom_cable_max_ma,
@@ -8664,7 +8664,7 @@ static int smbchg_request_irqs(struct smbchg_chip *chip)
 				aicl_done_handler,
 				(IRQF_TRIGGER_RISING | IRQF_ONESHOT),
 				rc);
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 			if (chip->schg_version != QPNP_SCHG_LITE ||
 					chip->use_fg_usbid) {
 				REQUEST_IRQ(chip, spmi_resource,
@@ -8684,7 +8684,7 @@ static int smbchg_request_irqs(struct smbchg_chip *chip)
 					otg_oc_handler,
 					(IRQF_TRIGGER_RISING | IRQF_ONESHOT),
 					rc);
-#ifndef CONFIG_MACH_LENOVO_TBX304
+#ifndef CONFIG_MACH_LENOVO_TBX304L
 				REQUEST_IRQ(chip, spmi_resource,
 					chip->usbid_change_irq, "usbid-change",
 					usbid_change_handler,
@@ -8692,7 +8692,7 @@ static int smbchg_request_irqs(struct smbchg_chip *chip)
 					rc);
 #endif
 				enable_irq_wake(chip->otg_oc_irq);
-#ifndef CONFIG_MACH_LENOVO_TBX304
+#ifndef CONFIG_MACH_LENOVO_TBX304L
 				enable_irq_wake(chip->usbid_change_irq);
 #endif
 				enable_irq_wake(chip->otg_fail_irq);
@@ -8727,7 +8727,7 @@ static int smbchg_request_irqs(struct smbchg_chip *chip)
 		case SMBCHG_OTG_SUBTYPE:
 			break;
 		case SMBCHG_LITE_OTG_SUBTYPE:
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 			if (!chip->use_fg_usbid) {
 				REQUEST_IRQ(chip, spmi_resource,
 					chip->usbid_change_irq,
@@ -8751,7 +8751,7 @@ static int smbchg_request_irqs(struct smbchg_chip *chip)
 			REQUEST_IRQ(chip, spmi_resource,
 				chip->otg_fail_irq, "otg-fail",
 				otg_fail_handler, flags, rc);
-#ifndef CONFIG_MACH_LENOVO_TBX304
+#ifndef CONFIG_MACH_LENOVO_TBX304L
 			enable_irq_wake(chip->usbid_change_irq);
 #endif
 			enable_irq_wake(chip->otg_oc_irq);
@@ -8976,7 +8976,7 @@ static int smbchg_check_chg_version(struct smbchg_chip *chip)
 	return 0;
 }
 
-#if !defined(CONFIG_MACH_LENOVO_TBX304)
+#if !defined(CONFIG_MACH_LENOVO_TBX304L)
 static void rerun_hvdcp_det_if_necessary(struct smbchg_chip *chip)
 {
 	enum power_supply_type usb_supply_type;
@@ -9089,7 +9089,7 @@ static int smbchg_probe(struct spmi_device *spmi)
 		dev_err(&spmi->dev, "Unable to allocate memory\n");
 		return -ENOMEM;
 	}
-#if defined(CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304L)
 	chip->last_soc = -1;
 #endif
 	chip->fcc_votable = create_votable("BATT_FCC",
@@ -9176,7 +9176,7 @@ static int smbchg_probe(struct spmi_device *spmi)
 	}
 
 	INIT_WORK(&chip->usb_set_online_work, smbchg_usb_update_online_work);
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
         INIT_DELAYED_WORK(&chip->otg_detect_work, otg_det_work);
 #endif
 	INIT_DELAYED_WORK(&chip->parallel_en_work,
@@ -9205,7 +9205,7 @@ static int smbchg_probe(struct spmi_device *spmi)
 	mutex_init(&chip->taper_irq_lock);
 	mutex_init(&chip->pm_lock);
 	mutex_init(&chip->wipower_config);
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 	mutex_init(&chip->otg_en_lock);
 	mutex_init(&chip->fg_usbid_lock);
 #endif
@@ -9223,7 +9223,7 @@ static int smbchg_probe(struct spmi_device *spmi)
 		pr_err("Unable to check schg version rc=%d\n", rc);
 		goto votables_cleanup;
 	}
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 	chip->hvdcp_not_supported = true;
 #endif
 	rc = smb_parse_dt(chip);
@@ -9322,7 +9322,7 @@ static int smbchg_probe(struct spmi_device *spmi)
 		power_supply_set_present(chip->usb_psy, chip->usb_present);
 	}
 
-#if !defined(CONFIG_MACH_LENOVO_TBX304)
+#if !defined(CONFIG_MACH_LENOVO_TBX304L)
 	rerun_hvdcp_det_if_necessary(chip);
 
 	update_usb_status(chip, is_usb_present(chip), false);

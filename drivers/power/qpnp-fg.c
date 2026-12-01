@@ -35,7 +35,7 @@
 #include <linux/string_helpers.h>
 #include <linux/alarmtimer.h>
 #include <linux/qpnp/qpnp-revid.h>
-#if defined(CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304L)
 #include "couloMeter.h"  //stone add
 
 ///* stone add for debug start *///
@@ -344,7 +344,7 @@ module_param_named(
 	battery_type, fg_batt_type, charp, S_IRUSR | S_IWUSR
 );
 
-#if defined(CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304L)
 static int fg_sram_update_period_ms = 3000;
 #else
 static int fg_sram_update_period_ms = 30000;
@@ -541,7 +541,7 @@ struct fg_chip {
 	bool			battery_missing;
 	bool			power_supply_registered;
 	bool			sw_rbias_ctrl;
-#if defined(CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304L)
 	bool			use_fg_usbid;
 #endif
 	bool			use_thermal_coefficients;
@@ -2046,7 +2046,7 @@ static void fg_handle_battery_insertion(struct fg_chip *chip)
 	schedule_delayed_work(&chip->update_sram_data, msecs_to_jiffies(0));
 }
 
-#if !defined(CONFIG_MACH_LENOVO_TBX304)
+#if !defined(CONFIG_MACH_LENOVO_TBX304L)
 static int soc_to_setpoint(int soc)
 {
 	return DIV_ROUND_CLOSEST(soc * 255, 100);
@@ -2358,7 +2358,7 @@ static int get_sram_prop_now(struct fg_chip *chip, unsigned int type)
 	return fg_data[type].value;
 }
 
-#if defined(CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304L)
 #define FG_USBID_CODE_BUS_ADDR		0x598
 #define PULLUP_RESISTER_KOHM		121
 #define USBIDCONV15B(code) \
@@ -4727,7 +4727,7 @@ static int fg_power_get_property(struct power_supply *psy,
 	case POWER_SUPPLY_PROP_BATTERY_INFO_ID:
 		val->intval = chip->batt_info_id;
 		break;
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 	case POWER_SUPPLY_PROP_USBID_RESISTANCE:
 		val->intval = get_sram_usbid_resistance(chip);
 		break;
@@ -5615,7 +5615,7 @@ done:
 #define RSLOW_COMP_C1_OFFSET		0
 #define RSLOW_COMP_C2_OFFSET		2
 #define BATT_PROFILE_OFFSET		0x4C0
-#if !defined(CONFIG_MACH_LENOVO_TBX304)
+#if !defined(CONFIG_MACH_LENOVO_TBX304L)
 static void get_default_rslow_comp_settings(struct fg_chip *chip)
 {
 	int offset;
@@ -5687,7 +5687,7 @@ static int populate_system_data(struct fg_chip *chip)
 				chip->ocv_junction_p1p2,
 				chip->ocv_junction_p2p3);
 
-#if defined(CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304L)
 	rc = fg_mem_read(chip, buffer, RSLOW_CFG_REG, 1, RSLOW_CFG_OFFSET, 0);
 	if (rc) {
 		pr_err("unable to read rslow cfg: %d\n", rc);
@@ -6144,7 +6144,7 @@ static void discharge_gain_work(struct work_struct *work)
 }
 
 #define LOW_LATENCY			BIT(6)
-#if defined(CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304L)
 #define BATT_PROFILE_OFFSET		0x4C0
 #endif
 #define PROFILE_INTEGRITY_REG		0x53C
@@ -7315,7 +7315,7 @@ static int fg_of_init(struct fg_chip *chip)
 		pr_info("restore: %d validate_by_ocv: %d range_pct: %d\n",
 			chip->batt_info_restore, fg_batt_valid_ocv,
 			fg_batt_range_pct);
-#if defined(CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304L)
 	chip->use_fg_usbid = of_property_read_bool(node,
 					"qcom,use-fg-usbid");
 #endif
@@ -7392,7 +7392,7 @@ static int fg_init_irqs(struct fg_chip *chip)
 					chip->soc_irq[FULL_SOC].irq, rc);
 				return rc;
 			}
-#if !defined(CONFIG_MACH_LENOVO_TBX304)
+#if !defined(CONFIG_MACH_LENOVO_TBX304L)
 			enable_irq_wake(chip->soc_irq[FULL_SOC].irq);
 			chip->full_soc_irq_enabled = true;
 #else
@@ -8109,7 +8109,7 @@ static int bcl_trim_workaround(struct fg_chip *chip)
 #define KI_COEFF_PRED_FULL_4_0_MSB	0x88
 #define KI_COEFF_PRED_FULL_4_0_LSB	0x00
 #define FG_BCL_CONFIG_OFFSET		0x3
-#if defined(CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304L)
 #define FG_ADC_CONFIG_REG_OFFSET	0x2
 #define FG_USBID_MASK			0xff
 #endif
@@ -8154,7 +8154,7 @@ static int fg_common_hw_init(struct fg_chip *chip)
 		}
 	}
 
-#if defined(CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304L)
 	rc = fg_mem_masked_write(chip, settings[FG_MEM_DELTA_SOC].address, 0xFF,
 			settings[FG_MEM_DELTA_SOC].value,
 			settings[FG_MEM_DELTA_SOC].offset);
@@ -8971,7 +8971,7 @@ static int fg_probe(struct spmi_device *spmi)
 		pr_err("failed to parse devicetree rc%d\n", rc);
 		goto of_init_fail;
 	}
-#if defined(CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304L)
 	if (chip->use_fg_usbid) {
 		/* enable USBID detection */
 		rc = fg_mem_masked_write(chip, FG_ADC_CONFIG_REG,

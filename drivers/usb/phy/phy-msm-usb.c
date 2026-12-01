@@ -104,7 +104,7 @@ module_param(lpm_disconnect_thresh , uint, S_IRUGO | S_IWUSR);
 MODULE_PARM_DESC(lpm_disconnect_thresh,
 	"Delay before entering LPM on USB disconnect");
 
-#ifndef CONFIG_MACH_LENOVO_TBX304
+#ifndef CONFIG_MACH_LENOVO_TBX304L
 static bool floated_charger_enable;
 module_param(floated_charger_enable , bool, S_IRUGO | S_IWUSR);
 MODULE_PARM_DESC(floated_charger_enable,
@@ -130,7 +130,7 @@ MODULE_PARM_DESC(dcp_max_current, "max current drawn for DCP charger");
 static DECLARE_COMPLETION(pmic_vbus_init);
 static struct msm_otg *the_msm_otg;
 static bool debug_bus_voting_enabled;
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 static bool debug_floated_charger_enabled;
 #endif
 
@@ -1194,7 +1194,7 @@ static int msm_otg_suspend(struct msm_otg *motg)
 	struct msm_otg_platform_data *pdata = motg->pdata;
 	int cnt;
 	bool host_bus_suspend, device_bus_suspend, dcp, prop_charger;
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 	bool sm_work_busy;
 #else
 	bool floated_charger, sm_work_busy;
@@ -1231,7 +1231,7 @@ lpm_start:
 	 */
 	dcp = (motg->chg_type == USB_DCP_CHARGER) && !motg->is_ext_chg_dcp;
 	prop_charger = motg->chg_type == USB_PROPRIETARY_CHARGER;
-#ifndef CONFIG_MACH_LENOVO_TBX304
+#ifndef CONFIG_MACH_LENOVO_TBX304L
 	floated_charger = motg->chg_type == USB_FLOATED_CHARGER;
 #endif
 
@@ -1263,12 +1263,12 @@ lpm_start:
 	 */
 
 	if ((test_bit(B_SESS_VLD, &motg->inputs) && !device_bus_suspend &&
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 		!dcp && !motg->is_ext_chg_dcp && !prop_charger) ||
 #else
 		!dcp && !motg->is_ext_chg_dcp && !prop_charger &&
 #endif
-#if defined(CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304L)
 			sm_work_busy) {
 #else
 			!floated_charger) || sm_work_busy) {
@@ -1753,12 +1753,12 @@ static int msm_otg_notify_chg_type(struct msm_otg *motg)
 	else if (motg->chg_type == USB_CDP_CHARGER)
 		charger_type = POWER_SUPPLY_TYPE_USB_CDP;
 	else if (motg->chg_type == USB_DCP_CHARGER ||
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 			motg->chg_type == USB_PROPRIETARY_CHARGER)
 #else
 			motg->chg_type == USB_PROPRIETARY_CHARGER ||
 #endif
-#if !defined(CONFIG_MACH_LENOVO_TBX304)
+#if !defined(CONFIG_MACH_LENOVO_TBX304L)
 			motg->chg_type == USB_FLOATED_CHARGER)
 #endif
 		charger_type = POWER_SUPPLY_TYPE_USB_DCP;
@@ -2528,7 +2528,7 @@ static const char *chg_to_string(enum usb_chg_type chg_type)
 	case USB_DCP_CHARGER:		return "USB_DCP_CHARGER";
 	case USB_CDP_CHARGER:		return "USB_CDP_CHARGER";
 	case USB_PROPRIETARY_CHARGER:	return "USB_PROPRIETARY_CHARGER";
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 	case USB_UNSUPPORTED_CHARGER:   return "USB_UNSUPPORTED_CHARGER";
 #else
 	case USB_FLOATED_CHARGER:	return "USB_FLOATED_CHARGER";
@@ -2595,7 +2595,7 @@ static void msm_chg_detect_work(struct work_struct *w)
 		} else { /* DM < VDAT_REF || DM > VLGC */
 			if (line_state) /* DP > VLGC or/and DM > VLGC */
 				motg->chg_type = USB_PROPRIETARY_CHARGER;
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 			else if (!dcd) {
 				if (motg->pdata->enable_floated_charger
 					== FLOATING_AS_DCP)
@@ -2814,7 +2814,7 @@ do_wait:
 	}
 }
 
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 static void msm_chg_check_dcd_flchg(struct msm_otg *motg)
 {
 	enum floated_chg_type floated_chg = motg->pdata->enable_floated_charger;
@@ -2930,7 +2930,7 @@ static void msm_otg_sm_work(struct work_struct *w)
 						otg->phy->state =
 							OTG_STATE_B_CHARGER;
 					break;
-#if defined(CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304L)
 				case USB_UNSUPPORTED_CHARGER:
 					msm_otg_notify_charger(motg, 0);
 					if (!motg->is_ext_chg_dcp)
@@ -2948,7 +2948,7 @@ static void msm_otg_sm_work(struct work_struct *w)
 							IDEV_CHG_MAX);
 					/* fall through */
 				case USB_SDP_CHARGER:
-#if defined (CONFIG_MACH_LENOVO_TBX304)
+#if defined (CONFIG_MACH_LENOVO_TBX304L)
 					msm_chg_check_dcd_flchg(motg);
 					/*
 					 * If connected charger is not SDP
@@ -3166,7 +3166,7 @@ static void msm_otg_set_vbus_state(int online)
 		pr_debug("PMIC: BSV set\n");
 		msm_otg_dbg_log_event(&motg->phy, "PMIC: BSV SET",
 				init, motg->inputs);
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 		pr_err("lvchen!!!motg->is_ext_chg_dcp = %d\n",motg->is_ext_chg_dcp);
 
 		if (motg->is_ext_chg_dcp) {
@@ -3180,7 +3180,7 @@ static void msm_otg_set_vbus_state(int online)
 		pr_debug("PMIC: BSV clear\n");
 		msm_otg_dbg_log_event(&motg->phy, "PMIC: BSV CLEAR",
 				init, motg->inputs);
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 		if (motg->is_ext_chg_dcp)
 			motg->is_ext_chg_dcp = false;
 
@@ -3566,7 +3566,7 @@ const struct file_operations msm_otg_dbg_buff_fops = {
 };
 
 
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 static int msm_otg_floated_charger_show(struct seq_file *s, void *unused)
 {
 	if (debug_floated_charger_enabled)
@@ -3756,7 +3756,7 @@ static int otg_power_set_property_usb(struct power_supply *psy,
 		 */
 		if (pdata->enable_sdp_typec_current_limit &&
 				(motg->chg_type == USB_SDP_CHARGER)
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 					&& val->intval > 490)
 			motg->typec_current_max = 490;
 #else
@@ -3834,13 +3834,13 @@ static int otg_power_set_property_usb(struct power_supply *psy,
 		}
 
 		if (motg->chg_type != USB_INVALID_CHARGER) {
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 			motg->is_ext_chg_detected = true;
 #endif
 			if (motg->chg_type == USB_DCP_CHARGER)
 				motg->is_ext_chg_dcp = true;
 			motg->chg_state = USB_CHG_STATE_DETECTED;
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 			if (motg->chg_type == USB_SDP_CHARGER){
 				msm_otg_notify_charger(motg, 490);
 			}
@@ -3973,7 +3973,7 @@ static int msm_otg_debugfs_init(struct msm_otg *motg)
 		debugfs_remove_recursive(msm_otg_dbg_root);
 		return -ENODEV;
 	}
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 	msm_otg_dentry = debugfs_create_file("floated_charger_enable", S_IRUGO |
 				S_IWUSR, msm_otg_dbg_root,
 				motg, &msm_otg_floated_charger_fops);
@@ -4528,7 +4528,7 @@ struct msm_otg_platform_data *msm_otg_dt_to_pdata(struct platform_device *pdev)
 					"qcom,enable-sdp-typec-current-limit");
 	pdata->vbus_low_as_hostmode = of_property_read_bool(node,
 					"qcom,vbus-low-as-hostmode");
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
 	of_property_read_u32(node, "qcom,floated-charger-enable",
 				&pdata->enable_floated_charger);
 	if (pdata->enable_floated_charger == FLOATING_AS_DCP ||

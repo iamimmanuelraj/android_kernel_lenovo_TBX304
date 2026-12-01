@@ -1063,7 +1063,7 @@ static void goodix_ts_work_func(struct work_struct *work)
         
         #if GTP_WITH_PEN
             id = coor_data[pos];
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
             input_x  = 800 -(coor_data[pos + 1] | (coor_data[pos + 2] << 8));
             input_y  =1280-( coor_data[pos + 3] | (coor_data[pos + 4] << 8));
 #else
@@ -1141,7 +1141,7 @@ static void goodix_ts_work_func(struct work_struct *work)
             {
 				GTP_DEBUG("Devices touch Down(Slot)!");
 				pre_finger = 1;
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
                 input_x  =800 - ( coor_data[pos + 1] | (coor_data[pos + 2] << 8));
                 input_y  = 1280-(coor_data[pos + 3] | (coor_data[pos + 4] << 8));
 #else
@@ -1182,7 +1182,7 @@ static void goodix_ts_work_func(struct work_struct *work)
             coor_data = &point_data[i * 8 + 3];
 
             id = coor_data[0] & 0x0F;
-#ifdef CONFIG_MACH_LENOVO_TBX304
+#ifdef CONFIG_MACH_LENOVO_TBX304L
             input_x  = 800 - (coor_data[1] | (coor_data[2] << 8));
             input_y  = 1280- (coor_data[3] | (coor_data[4] << 8));
 #else

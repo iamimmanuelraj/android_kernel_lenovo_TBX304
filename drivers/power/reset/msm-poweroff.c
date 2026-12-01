@@ -415,7 +415,7 @@ static void do_msm_poweroff(void)
 	return;
 }
 
-#if defined(CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304L)
 void export_do_msm_poweroff(void)
 {
 	do_msm_poweroff();

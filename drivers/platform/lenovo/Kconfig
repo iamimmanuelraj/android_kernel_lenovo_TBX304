@@ -15,10 +15,10 @@ config MACH_LENOVO_MSM8917
 
 menu "Lenovo board selection"
 
-config MACH_LENOVO_TBX304
-	bool "TBX304 board"
+config MACH_LENOVO_TBX304L
+	bool "TBX304L board"
 	select MACH_LENOVO_MSM8917
 	help
-	  Support for Lenovo Tab4 10 (TBX304)
+	  Support for Lenovo Tab4 10 LTE (TB-X304L)
 
 endmenu
