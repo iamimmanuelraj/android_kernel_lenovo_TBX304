@@ -1,9 +1,6 @@
 #ifndef __UAPI_LINUX_MSM_CAMSENSOR_SDK_H
 #define __UAPI_LINUX_MSM_CAMSENSOR_SDK_H
 
-#ifdef CONFIG_LENOVO_DIR_CAMERA
-#include <uapi/media/msm_camsensor_sdk_lenovo.h>
-#else
 
 #include <linux/videodev2.h>
 
@@ -426,6 +423,5 @@ struct msm_camera_i2c_reg_setting_array {
 	unsigned short delay;
 };
 
-#endif
 
 #endif

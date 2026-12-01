@@ -1,9 +1,6 @@
 #ifndef UAPI_MSMB_ISPIF_H
 #define UAPI_MSMB_ISPIF_H
 
-#ifdef CONFIG_LENOVO_DIR_CAMERA
-#include <uapi/media/msmb_ispif_lenovo.h>
-#else
 
 #include <linux/types.h>
 #include <linux/ioctl.h>
@@ -179,6 +176,5 @@ struct ispif_cfg_data_ext {
 #define VIDIOC_MSM_ISPIF_CFG_EXT \
 	_IOWR('V', BASE_VIDIOC_PRIVATE+1, struct ispif_cfg_data_ext)
 
-#endif
 
 #endif
