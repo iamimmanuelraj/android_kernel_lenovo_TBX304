@@ -609,7 +609,6 @@ static void gtp_touch_down(struct goodix_ts_data* ts,s32 id,s32 x,s32 y,s32 w)
 	}else{
 		input_mt_report_slot_state(ts->input_dev,MT_TOOL_FINGER,true);
 	}
-	input_report_abs(ts->input_dev, ABS_MT_PRESSURE, w);
     input_report_abs(ts->input_dev, ABS_MT_POSITION_X, x);
     input_report_abs(ts->input_dev, ABS_MT_POSITION_Y, y);
     input_report_abs(ts->input_dev, ABS_MT_TOUCH_MAJOR, w);
@@ -2127,7 +2126,13 @@ static s8 gtp_request_input_dev(struct goodix_ts_data *ts)
     input_set_abs_params(ts->input_dev, ABS_MT_TOUCH_MAJOR, 0, 255, 0, 0);
     input_set_abs_params(ts->input_dev, ABS_MT_TRACKING_ID, 0, 255, 0, 0);
 	input_set_abs_params(ts->input_dev, ABS_MT_TOOL_TYPE,0, MT_TOOL_FINGER, 0, 0);
-	input_set_abs_params(ts->input_dev, ABS_MT_PRESSURE, 0, 1023, 0, 0);
+	/*
+	 * No ABS_MT_PRESSURE: the firmware reports the same value for every
+	 * contact, so the input core sends it only once per slot. Android
+	 * zeroes its slot copy on every device reset and then treats each
+	 * contact in an already used slot as hovering (pressure 0), so only
+	 * the second finger of a gesture got through.
+	 */
 
     ts->input_dev->name = goodix_ts_name;
     ts->input_dev->phys = goodix_input_phys;
