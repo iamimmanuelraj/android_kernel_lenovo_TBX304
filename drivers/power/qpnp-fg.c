@@ -35,7 +35,7 @@
 #include <linux/string_helpers.h>
 #include <linux/alarmtimer.h>
 #include <linux/qpnp/qpnp-revid.h>
-#if defined(CONFIG_MACH_LENOVO_TBX704) || defined(CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304)
 #include "couloMeter.h"  //stone add
 
 ///* stone add for debug start *///
@@ -92,9 +92,6 @@
 	_adc_val = (u8)((_current) * 100 / 976);	\
 }
 
-#ifdef CONFIG_MACH_LENOVO_KUNTAO
-#define FG_HEATBEAT_WORK
-#endif
 
 /* Debug Flag Definitions */
 enum {
@@ -347,7 +344,7 @@ module_param_named(
 	battery_type, fg_batt_type, charp, S_IRUSR | S_IWUSR
 );
 
-#if defined(CONFIG_MACH_LENOVO_TBX704) || defined(CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304)
 static int fg_sram_update_period_ms = 3000;
 #else
 static int fg_sram_update_period_ms = 30000;
@@ -525,9 +522,6 @@ struct fg_chip {
 	struct work_struct	charge_full_work;
 	struct work_struct	gain_comp_work;
 	struct work_struct	bcl_hi_power_work;
-#ifdef FG_HEATBEAT_WORK
-	struct delayed_work	battery_heatbeat_work;
-#endif
 	struct power_supply	*batt_psy;
 	struct power_supply	*usb_psy;
 	struct power_supply	*dc_psy;
@@ -664,9 +658,6 @@ struct fg_chip {
 	int			batt_info_id;
 	bool			batt_info_restore;
 	bool			*batt_range_ocv;
-	#ifdef CONFIG_MACH_LENOVO_TBX704
-	int       fg_soc_changed;
-	#endif
 	int			*batt_range_pct;
 };
 
@@ -2055,7 +2046,7 @@ static void fg_handle_battery_insertion(struct fg_chip *chip)
 	schedule_delayed_work(&chip->update_sram_data, msecs_to_jiffies(0));
 }
 
-#if !defined(CONFIG_MACH_LENOVO_TB8703) && !defined(CONFIG_MACH_LENOVO_TBX704) && !defined(CONFIG_MACH_LENOVO_TB8704) && !defined(CONFIG_MACH_LENOVO_TB8804) && !defined(CONFIG_MACH_LENOVO_TB8504) && !defined(CONFIG_MACH_LENOVO_TBX304)
+#if !defined(CONFIG_MACH_LENOVO_TBX304)
 static int soc_to_setpoint(int soc)
 {
 	return DIV_ROUND_CLOSEST(soc * 255, 100);
@@ -2284,62 +2275,12 @@ static int get_prop_capacity(struct fg_chip *chip)
 				(FULL_CAPACITY - 2),
 				FULL_SOC_RAW - 2) + 1;
 	}
-#ifdef CONFIG_MACH_LENOVO_TB8703
-	if (chip->battery_missing){
-		msoc = get_monotonic_soc_raw(chip);
-		return DIV_ROUND_CLOSEST((msoc - 1) * (FULL_CAPACITY - 2),
-			FULL_SOC_RAW - 2) + 1;
-	}
-
-	if (!chip->profile_loaded && !chip->use_otp_profile){
-		msoc = get_monotonic_soc_raw(chip);
-		if (msoc == FULL_SOC_RAW) {
-			return FULL_CAPACITY;
-		}else if(msoc == 0){
-			return EMPTY_CAPACITY;
-		}
-		return DIV_ROUND_CLOSEST((msoc - 1) * (FULL_CAPACITY - 2),
-			FULL_SOC_RAW - 2) + 1;
-	}
-#elif defined CONFIG_MACH_LENOVO_KUNTAO
-	if (!chip->profile_loaded && !chip->use_otp_profile) {
-		static int shutdown_soc = -22;
-		int j;
-		u8 reg_soc[4];
-		int64_t temp;
-
-		if (shutdown_soc >= 0) {
-			pr_info("using pre shutdown soc %d\n", shutdown_soc);
-			return shutdown_soc;
-		}
-
-		rc = fg_mem_read(chip, reg_soc,
-				fg_data[FG_DATA_BATT_SOC].address,
-				fg_data[FG_DATA_BATT_SOC].len,
-				fg_data[FG_DATA_BATT_SOC].offset, 0);
-		if (rc) {
-			pr_err("Failed to update soc sram data, using default soc\n");
-			return DEFAULT_CAPACITY;
-		}
-
-		temp = 0;
-		for (j = 0; j < fg_data[FG_DATA_BATT_SOC].len; j++)
-			temp |= reg_soc[j] << (8 * j);
-
-		shutdown_soc = div64_s64((temp * 10000), FULL_PERCENT_3B) / 100;
-		pr_info("bat profile not ready, using shutdown soc %d\n",
-				shutdown_soc);
-
-		return shutdown_soc;
-	}
-#else
         if (chip->battery_missing)
                 return MISSING_CAPACITY;
 
         if (!chip->profile_loaded && !chip->use_otp_profile) {
                 return DEFAULT_CAPACITY;
 	}
-#endif
 
 
 	if (chip->charge_full)
@@ -3422,30 +3363,6 @@ static void battery_age_work(struct work_struct *work)
 	estimate_battery_age(chip, &chip->actual_cap_uah);
 }
 
-#ifdef FG_HEATBEAT_WORK
-static void battery_heatbeat_work(struct work_struct *work)
-{
-	struct fg_chip *chip = container_of(work, struct fg_chip,
-			battery_heatbeat_work.work);
-	int soc, vol, cur, batt_temp;
-	static int pre_soc = -1, pre_batt_temp = -1;
-
-	soc = get_prop_capacity(chip);
-	vol = get_sram_prop_now(chip, FG_DATA_VOLTAGE);
-	cur = get_sram_prop_now(chip, FG_DATA_CURRENT);
-	batt_temp = get_sram_prop_now(chip, FG_DATA_BATT_TEMP);
-
-	pr_debug("soc %d pre_soc %d vol %d cur %d batt_temp %d\n",
-			soc, pre_soc, vol, cur, batt_temp);
-	if ((soc!=pre_soc) || (batt_temp != pre_batt_temp)) {
-		pre_soc = soc;
-		pre_batt_temp = batt_temp;
-		power_supply_changed(&chip->bms_psy);
-	}
-
-	schedule_delayed_work(&chip->battery_heatbeat_work, (HZ * 5));
-}
-#endif
 
 static int correction_times[] = {
 	1470,
@@ -4701,9 +4618,6 @@ static enum power_supply_property fg_power_props[] = {
 	POWER_SUPPLY_PROP_ENABLE_JEITA_DETECTION,
 	POWER_SUPPLY_PROP_BATTERY_INFO,
 	POWER_SUPPLY_PROP_BATTERY_INFO_ID,
-#ifdef CONFIG_MACH_LENOVO_TBX704
-	POWER_SUPPLY_PROP_CALIBRATE,
-#endif
 };
 
 static int fg_power_get_property(struct power_supply *psy,
@@ -4765,17 +4679,7 @@ static int fg_power_get_property(struct power_supply *psy,
 		val->intval = chip->cyc_ctr.id;
 		break;
 	case POWER_SUPPLY_PROP_RESISTANCE_ID:
-#ifdef CONFIG_MACH_LENOVO_TBX704
-		 val->intval = cm_get_ID1();
-		if(val->intval == 0x21)
-		     val->intval = 100000;
-		else
-		val->intval =1000000;
-#elseif defined(CONFIG_MACH_LENOVO_TBX304)
-		val->intval = g_battery_id;//cm_get_ID1(); 
-#else
     val->intval = get_sram_prop_now(chip, FG_DATA_BATT_ID);
-#endif
 		
 		break;
 	case POWER_SUPPLY_PROP_UPDATE_NOW:
@@ -4823,11 +4727,6 @@ static int fg_power_get_property(struct power_supply *psy,
 	case POWER_SUPPLY_PROP_BATTERY_INFO_ID:
 		val->intval = chip->batt_info_id;
 		break;
-#ifdef CONFIG_MACH_LENOVO_TBX704
-	case POWER_SUPPLY_PROP_CALIBRATE:
-		val->intval = chip->fg_soc_changed;
-		break;
-#endif
 #ifdef CONFIG_MACH_LENOVO_TBX304
 	case POWER_SUPPLY_PROP_USBID_RESISTANCE:
 		val->intval = get_sram_usbid_resistance(chip);
@@ -4967,11 +4866,6 @@ static int fg_power_set_property(struct power_supply *psy,
 	case POWER_SUPPLY_PROP_BATTERY_INFO_ID:
 		chip->batt_info_id = val->intval;
 		break;
-#ifdef CONFIG_MACH_LENOVO_TBX704
-	case POWER_SUPPLY_PROP_CALIBRATE:
-		chip->fg_soc_changed = val->intval;
-		break;
-#endif
 	default:
 		return -EINVAL;
 	};
@@ -5518,9 +5412,6 @@ static irqreturn_t fg_soc_irq_handler(int irq, void *_chip)
 	u8 soc_rt_sts;
 	int rc, msoc;
 
-#ifdef CONFIG_MACH_LENOVO_TBX704
-   chip->fg_soc_changed = 1;
-#endif
 	rc = fg_read(chip, &soc_rt_sts, INT_RT_STS(chip->soc_base), 1);
 	if (rc) {
 		pr_err("spmi read failed: addr=%03X, rc=%d\n",
@@ -5724,7 +5615,7 @@ done:
 #define RSLOW_COMP_C1_OFFSET		0
 #define RSLOW_COMP_C2_OFFSET		2
 #define BATT_PROFILE_OFFSET		0x4C0
-#if !defined(CONFIG_MACH_LENOVO_TBX704) && !defined(CONFIG_MACH_LENOVO_TBX304)
+#if !defined(CONFIG_MACH_LENOVO_TBX304)
 static void get_default_rslow_comp_settings(struct fg_chip *chip)
 {
 	int offset;
@@ -5796,7 +5687,7 @@ static int populate_system_data(struct fg_chip *chip)
 				chip->ocv_junction_p1p2,
 				chip->ocv_junction_p2p3);
 
-#if defined(CONFIG_MACH_LENOVO_TBX704) || defined(CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304)
 	rc = fg_mem_read(chip, buffer, RSLOW_CFG_REG, 1, RSLOW_CFG_OFFSET, 0);
 	if (rc) {
 		pr_err("unable to read rslow cfg: %d\n", rc);
@@ -6177,11 +6068,7 @@ done:
 	fg_mem_release(chip);
 	return rc;
 }
-#ifdef CONFIG_MACH_LENOVO_TBX704
-#define ESR_EXTRACT_STOP_SOC		100
-#else
 #define ESR_EXTRACT_STOP_SOC		2
-#endif
 #define IMPTR_PULSE_CONFIG_SOC		5
 static void esr_extract_config_work(struct work_struct *work)
 {
@@ -6257,7 +6144,7 @@ static void discharge_gain_work(struct work_struct *work)
 }
 
 #define LOW_LATENCY			BIT(6)
-#if defined(CONFIG_MACH_LENOVO_TBX704) || defined(CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304)
 #define BATT_PROFILE_OFFSET		0x4C0
 #endif
 #define PROFILE_INTEGRITY_REG		0x53C
@@ -6513,61 +6400,12 @@ fail:
 
 
 /*************add by longcheer_liml_2017_03_07 ********/
-#if defined(CONFIG_MACH_LENOVO_TB8704)  || defined(CONFIG_MACH_LENOVO_TB8804)
-#define REDO_BATID_DURING_FIRST_EST BIT(4)
-static void fg_hw_restart(struct fg_chip *chip)
-{
-	u8 reg;
-	int batt_id;
-	u8 data[4];
-	int rc =0;
-
-	reg = 0x80;
-	batt_id = get_sram_prop_now(chip, FG_DATA_BATT_ID);
-	printk("xyy 1 battery id = %d\n",batt_id);
-	if(batt_id > 80000) //bat_id[20k,56k]
-	{
-		fg_masked_write(chip, 0x4150,reg, reg, 1); // set 0x80 to 0x4150
-		fg_masked_write(chip, chip->soc_base + SOC_RESTART,0xFF, 0, 1); //clear 0x4051
-		mdelay(5);
-
-		reg = REDO_BATID_DURING_FIRST_EST|REDO_FIRST_ESTIMATE;
-		fg_masked_write(chip, chip->soc_base + SOC_RESTART,reg, reg, 1); //set 0x18 to 0x4051
-		mdelay(5);
-
-		reg = REDO_BATID_DURING_FIRST_EST |REDO_FIRST_ESTIMATE| RESTART_GO;
-		fg_masked_write(chip, chip->soc_base + SOC_RESTART,reg, reg, 1); //set 0x19 to 0x4051
-		mdelay(1000);
-
-		fg_masked_write(chip, chip->soc_base + SOC_RESTART,0xFF, 0, 1); //clear 0x4051
-		fg_masked_write(chip, 0x4150,0x80, 0, 1); // clear 0x4150
-
-		mdelay(2000);
-		//chip->fg_restarting = true;  //close by longcheer_liml_2017_04_01 for read battery type error
-
-		rc = fg_mem_read(chip, data, fg_data[FG_DATA_BATT_ID].address,
-		fg_data[FG_DATA_BATT_ID].len, fg_data[FG_DATA_BATT_ID].offset, 0);
-		if (rc) {
-			printk("xyy Failed to get sram battery id data\n");
-		} else {
-			fg_data[FG_DATA_BATT_ID].value = data[0] * LSB_8B;
-		}
-
-		batt_id = get_sram_prop_now(chip, FG_DATA_BATT_ID);
-		printk("xyy 2 battery id = %d\n",batt_id);
-	}
-}
-#endif
 
 #define FG_PROFILE_LEN			128
 #define PROFILE_COMPARE_LEN		32
 #define THERMAL_COEFF_ADDR		0x444
 #define THERMAL_COEFF_OFFSET		0x2
-#ifdef CONFIG_MACH_LENOVO_KUNTAO
-#define BATTERY_PSY_WAIT_MS		1000
-#else
 #define BATTERY_PSY_WAIT_MS		2000
-#endif
 static int fg_batt_profile_init(struct fg_chip *chip)
 {
 	int rc = 0, ret;
@@ -6578,9 +6416,6 @@ static int fg_batt_profile_init(struct fg_chip *chip)
 	bool tried_again = false, vbat_in_range, profiles_same;
 	u8 reg = 0;
 
-#if defined(CONFIG_MACH_LENOVO_TB8704)  || defined(CONFIG_MACH_LENOVO_TB8804)
-	fg_hw_restart(chip);
-#endif
 
 wait:
 	fg_stay_awake(&chip->profile_wakeup_source);
@@ -8293,12 +8128,6 @@ static int fg_common_hw_init(struct fg_chip *chip)
 	int rc;
 	int resume_soc_raw;
 	u8 val;
-#ifdef CONFIG_MACH_LENOVO_TBX704
-	fg_sec_masked_write(chip, chip->batt_base + 0xF5, 0x1, 0, 1);
-#endif
-#if defined(CONFIG_MACH_LENOVO_TB8704) || defined(CONFIG_MACH_LENOVO_TB8804) || defined(CONFIG_MACH_LENOVO_TB8504)
-	u16 address_soc_delta;
-#endif
 	update_iterm(chip);
 	update_cutoff_voltage(chip);
 	update_bcl_thresholds(chip);
@@ -8325,21 +8154,10 @@ static int fg_common_hw_init(struct fg_chip *chip)
 		}
 	}
 
-#if defined(CONFIG_MACH_LENOVO_TB8703) || defined(CONFIG_MACH_LENOVO_TBX704) || defined(CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304)
 	rc = fg_mem_masked_write(chip, settings[FG_MEM_DELTA_SOC].address, 0xFF,
 			settings[FG_MEM_DELTA_SOC].value,
 			settings[FG_MEM_DELTA_SOC].offset);
-#elif  defined(CONFIG_MACH_LENOVO_TB8704) || defined(CONFIG_MACH_LENOVO_TB8804) || defined(CONFIG_MACH_LENOVO_TB8504)
-        address_soc_delta = settings[FG_MEM_DELTA_SOC].address;
-        if (settings[FG_MEM_DELTA_SOC].value < 3)
-                rc = fg_mem_masked_write(chip, address_soc_delta, 0xFF,
-                        1,
-                        settings[FG_MEM_DELTA_SOC].offset);
-        else
-                rc = fg_mem_masked_write(chip, address_soc_delta, 0xFF,
-                        settings[FG_MEM_DELTA_SOC].value,
-                        settings[FG_MEM_DELTA_SOC].offset);
-
 #else
 	rc = fg_mem_masked_write(chip, settings[FG_MEM_DELTA_SOC].address, 0xFF,
 			soc_to_setpoint(settings[FG_MEM_DELTA_SOC].value),
@@ -8977,9 +8795,6 @@ static void delayed_init_work(struct work_struct *work)
 	chip->init_done = true;
 	pr_debug("FG: HW_init success\n");
 
-#ifdef FG_HEATBEAT_WORK
-	schedule_delayed_work(&chip->battery_heatbeat_work, 0);
-#endif
 
 	return;
 done:
@@ -9013,9 +8828,6 @@ static int fg_probe(struct spmi_device *spmi)
 
 	chip->spmi = spmi;
 	chip->dev = &(spmi->dev);
-#ifdef CONFIG_MACH_LENOVO_TBX704
-	chip->fg_soc_changed = 0;
-#endif
 
 	wakeup_source_init(&chip->empty_check_wakeup_source.source,
 			"qpnp_fg_empty_check");
@@ -9076,9 +8888,6 @@ static int fg_probe(struct spmi_device *spmi)
 	INIT_WORK(&chip->slope_limiter_work, slope_limiter_work);
 	INIT_WORK(&chip->dischg_gain_work, discharge_gain_work);
 	INIT_WORK(&chip->cc_soc_store_work, cc_soc_store_work);
-#ifdef FG_HEATBEAT_WORK
-	INIT_DELAYED_WORK(&chip->battery_heatbeat_work, battery_heatbeat_work);
-#endif
 
 	alarm_init(&chip->fg_cap_learning_alarm, ALARM_BOOTTIME,
 			fg_cap_learning_alarm_cb);

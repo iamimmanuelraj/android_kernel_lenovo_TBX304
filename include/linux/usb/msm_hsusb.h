@@ -174,9 +174,6 @@ enum usb_chg_type {
 #else
 	USB_FLOATED_CHARGER,
 #endif
-#if defined(CONFIG_MACH_LENOVO_TB8504)
-	USB_T_HUB_CHARGER,
-#endif
 };
 
 /**
@@ -434,9 +431,6 @@ struct msm_otg {
 	struct usb_phy phy;
 	struct msm_otg_platform_data *pdata;
 	struct platform_device *pdev;
-#if defined(CONFIG_MACH_LENOVO_TB8504)
-	struct qpnp_vadc_chip *id_vadc_dev;
-#endif
 	int irq;
 	int async_irq;
 	int phy_irq;

@@ -18,11 +18,6 @@
 #include "msm_cci.h"
 #include "msm_camera_dt_util.h"
 
-#if defined(CONFIG_MACH_LENOVO_TB8703) || defined(CONFIG_MACH_LENOVO_TBX704) || defined (CONFIG_MACH_LENOVO_TB8704) ||defined (CONFIG_MACH_LENOVO_TB8804) || defined (CONFIG_MACH_LENOVO_TB8504)
-#include <soc/qcom/camera2.h>
-
-extern struct vendor_eeprom s_vendor_eeprom[CAMERA_VENDOR_EEPROM_COUNT_MAX];
-#endif
 
 /* Logging macro */
 #undef CDBG
@@ -92,17 +87,13 @@ static int32_t msm_sensor_driver_create_i2c_v4l_subdev
 	struct i2c_client *client = s_ctrl->sensor_i2c_client->client;
 
 	CDBG("%s %s I2c probe succeeded\n", __func__, client->name);
-#if !defined(CONFIG_MACH_LENOVO_TB8703) && !defined(CONFIG_MACH_LENOVO_TBX704) && !defined (CONFIG_MACH_LENOVO_TB8704) && !defined (CONFIG_MACH_LENOVO_TB8804)
 	if (0 == s_ctrl->bypass_video_node_creation) {
-#endif
 		rc = camera_init_v4l2(&client->dev, &session_id);
 		if (rc < 0) {
 			pr_err("failed: camera_init_i2c_v4l2 rc %d", rc);
 			return rc;
 		}
-#if !defined(CONFIG_MACH_LENOVO_TB8703) && !defined(CONFIG_MACH_LENOVO_TBX704) && !defined (CONFIG_MACH_LENOVO_TB8704) && !defined (CONFIG_MACH_LENOVO_TB8804)
 	}
-#endif
 
 	CDBG("%s rc %d session_id %d\n", __func__, rc, session_id);
 	snprintf(s_ctrl->msm_sd.sd.name,
@@ -140,17 +131,13 @@ static int32_t msm_sensor_driver_create_v4l_subdev
 	int32_t rc = 0;
 	uint32_t session_id = 0;
 
-#if !defined(CONFIG_MACH_LENOVO_TB8703) && !defined(CONFIG_MACH_LENOVO_TBX704) && !defined (CONFIG_MACH_LENOVO_TB8704) && !defined (CONFIG_MACH_LENOVO_TB8804)
 	if (0 == s_ctrl->bypass_video_node_creation) {
-#endif
 		rc = camera_init_v4l2(&s_ctrl->pdev->dev, &session_id);
 		if (rc < 0) {
 			pr_err("failed: camera_init_v4l2 rc %d", rc);
 			return rc;
 		}
-#if !defined(CONFIG_MACH_LENOVO_TB8703) && !defined(CONFIG_MACH_LENOVO_TBX704) && !defined (CONFIG_MACH_LENOVO_TB8704) && !defined (CONFIG_MACH_LENOVO_TB8804)
 	}
-#endif
 
 	CDBG("rc %d session_id %d", rc, session_id);
 	s_ctrl->sensordata->sensor_info->session_id = session_id;
@@ -692,7 +679,7 @@ static void msm_sensor_fill_sensor_info(struct msm_sensor_ctrl_t *s_ctrl,
 	strlcpy(entity_name, s_ctrl->msm_sd.sd.entity.name, MAX_SENSOR_NAME);
 }
 
-#if defined(CONFIG_MACH_LENOVO_TB8703) || defined(CONFIG_MACH_LENOVO_TBX704) || defined(CONFIG_MACH_LENOVO_TB8704) || defined(CONFIG_MACH_LENOVO_TB8804) || defined(CONFIG_MACH_LENOVO_TB8504) || defined(CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304)
 /* add sensor info for factory mode
    begin
 */
@@ -769,9 +756,6 @@ int32_t msm_sensor_driver_probe(void *setting,
 	struct msm_camera_cci_client        *cci_client = NULL;
 	struct msm_camera_sensor_slave_info *slave_info = NULL;
 	struct msm_camera_slave_info        *camera_info = NULL;
-#if defined(CONFIG_MACH_LENOVO_TB8703) || defined(CONFIG_MACH_LENOVO_TBX704) || defined (CONFIG_MACH_LENOVO_TB8704) ||defined (CONFIG_MACH_LENOVO_TB8804) || defined (CONFIG_MACH_LENOVO_TB8504)
-	int32_t i = 0;
-#endif
 	unsigned long                        mount_pos = 0;
 	uint32_t                             is_yuv;
 
@@ -844,10 +828,8 @@ int32_t msm_sensor_driver_probe(void *setting,
 			slave_info32->sensor_init_params;
 		slave_info->output_format =
 			slave_info32->output_format;
-#if !defined(CONFIG_MACH_LENOVO_TB8703) && !defined(CONFIG_MACH_LENOVO_TBX704) && !defined (CONFIG_MACH_LENOVO_TB8704) && !defined (CONFIG_MACH_LENOVO_TB8804)
 		slave_info->bypass_video_node_creation =
 			!!slave_info32->bypass_video_node_creation;
-#endif
 		kfree(slave_info32);
 	} else
 #endif
@@ -861,67 +843,6 @@ int32_t msm_sensor_driver_probe(void *setting,
 			goto free_slave_info;
 		}
 	}
-#if defined (CONFIG_MACH_LENOVO_TB8504)
-	//lct.hzy added for eeprom match id 20161219
-//	int32_t th = 0;
-	if(s_vendor_eeprom[i].eeprom_name != NULL){
-	    CDBG(" tom han dtsi eeprom_name[%d]=%s, module_id=%d\n",i,s_vendor_eeprom[i].eeprom_name, s_vendor_eeprom[i].module_id);
-	    for(i=0; i<CAMERA_VENDOR_EEPROM_COUNT_MAX; i++){
-	CDBG(" dtsi eeprom_name[%d]=%s, slave_info->eeprom_name = %s\n",i,s_vendor_eeprom[i].eeprom_name, slave_info->eeprom_name);
-	        if(strcmp(slave_info->eeprom_name,s_vendor_eeprom[i].eeprom_name) == 0){
-			
-                    //s_vendor_eeprom is from kernel camera dtsi
-	            CDBG(" dtsi eeprom_name[%d]=%s, module_id=%d\n",i,s_vendor_eeprom[i].eeprom_name, s_vendor_eeprom[i].module_id);
-		    CDBG(" tom han slave_info->eeprom_name = %s\n",slave_info->eeprom_name);
-	            if(((strcmp(slave_info->sensor_name,"qtech_ov5695") == 0) && (s_vendor_eeprom[i].module_id == MID_QTECH))
-		        || ((strcmp(slave_info->sensor_name,"sunny_ov5695") == 0) && (s_vendor_eeprom[i].module_id == MID_SUNNY))
-			|| ((strcmp(slave_info->sensor_name,"gc5025a") == 0))
-			|| ((strcmp(slave_info->sensor_name,"ov8856") == 0)  && (s_vendor_eeprom[i].module_id == MID_QTECH))   //add 8M 
-		       	|| ((strcmp(slave_info->sensor_name,"sp2509_lianchuang") == 0))
-		        || ((strcmp(slave_info->sensor_name,"sp2509") == 0))
-		        || ((strcmp(slave_info->sensor_name,"hi259") == 0))
-			|| ((strcmp(slave_info->sensor_name,"hi556") == 0))
-		    ){
-		        CDBG("module found!probe continue!\n");
-		        break;
-		     }
-	        }
-	    }
-	    if(i >= CAMERA_VENDOR_EEPROM_COUNT_MAX){
-		pr_err("module not found!probe break!\n");
-		rc = -EFAULT;
-		goto free_slave_info;
-	    }
-	}
-	else{
-		CDBG("tom han s_vendor_eeprom[i].eeprom_name is null!\n");	
-	}
-#endif/*CONFIG_MACH_LENOVO_TB8504*/
-#if defined (CONFIG_MACH_LENOVO_TB8704) ||defined (CONFIG_MACH_LENOVO_TB8804)
-	//lct.CHB added for eeprom match id 20161101
-	if(s_vendor_eeprom[i].eeprom_name != NULL){
-	    for(i=0; i<CAMERA_VENDOR_EEPROM_COUNT_MAX; i++){
-	        if(strcmp(slave_info->eeprom_name,s_vendor_eeprom[i].eeprom_name) == 0){
-                    //s_vendor_eeprom is from kernel camera dtsi
-	            CDBG(" dtsi eeprom_name[%d]=%s, module_id=%d\n",i,s_vendor_eeprom[i].eeprom_name, s_vendor_eeprom[i].module_id);
-	            if(((strcmp(slave_info->sensor_name,"ov5695_f5695ak") == 0) && (s_vendor_eeprom[i].module_id == MID_QTECH))
-		        || ((strcmp(slave_info->sensor_name,"ov5695_ccbfl05006") == 0) && (s_vendor_eeprom[i].module_id == MID_LITEARRAY))
-		        || ((strcmp(slave_info->sensor_name,"imx219_fx219bh") == 0) && (s_vendor_eeprom[i].module_id == MID_QTECH))
-		        || ((strcmp(slave_info->sensor_name,"imx219_l219a00") == 0) && (s_vendor_eeprom[i].module_id == MID_OFILM))
-		        || ((strcmp(slave_info->sensor_name,"ov8856") == 0))
-		    ){
-		            CDBG("module found!probe continue!\n");
-		            break;
-		     }
-	        }
-	    }
-	    if(i >= CAMERA_VENDOR_EEPROM_COUNT_MAX){
-		pr_err("module not found!probe break!\n");
-		rc = -EFAULT;
-		goto free_slave_info;
-	    }
-	}
-#endif/*CONFIG_MACH_LENOVO_TB8704*/
 
 	if (strlen(slave_info->sensor_name) >= MAX_SENSOR_NAME ||
 		strlen(slave_info->eeprom_name) >= MAX_SENSOR_NAME ||
@@ -939,37 +860,6 @@ int32_t msm_sensor_driver_probe(void *setting,
 	}
 	pr_err("enter msm_sensor_driver_probe before lenovo");
 
-#if defined(CONFIG_MACH_LENOVO_TB8703) || defined(CONFIG_MACH_LENOVO_TBX704)
-	//lct.huk added for eeprom match id 20160523
-	if (s_vendor_eeprom[i].eeprom_name != NULL){
-		for (i=0; i<CAMERA_VENDOR_EEPROM_COUNT_MAX; i++){
-			if (strcmp(slave_info->eeprom_name,s_vendor_eeprom[i].eeprom_name) == 0) {
-				pr_info("dtsi eeprom_name[%d]=%s, module_id=%d\n", i, s_vendor_eeprom[i].eeprom_name, s_vendor_eeprom[i].module_id); //s_vendor_eeprom is from kernel camera dtsi
-				pr_info("sensor_name=%s", slave_info->sensor_name);
-				if (((strcmp(slave_info->sensor_name,"imx219") == 0) && (s_vendor_eeprom[i].module_id == MID_QTECH))
-					|| ((strcmp(slave_info->sensor_name,"imx219_fx219aq") == 0) && (s_vendor_eeprom[i].module_id == MID_QTECH))
-					|| ((strcmp(slave_info->sensor_name,"imx219_ofilm") == 0) && (s_vendor_eeprom[i].module_id == MID_QTECH))
-					|| ((strcmp(slave_info->sensor_name,"ov5695_f5695ak") == 0) && (s_vendor_eeprom[i].module_id == MID_QTECH))
-					|| ((strcmp(slave_info->sensor_name,"ov5695_ccbfl05006") == 0) && (s_vendor_eeprom[i].module_id == MID_LITEARRAY))
-					|| ((strcmp(slave_info->sensor_name,"ov5695_qtech2") == 0) && (s_vendor_eeprom[i].module_id == MID_QTECH))
-					|| ((strcmp(slave_info->sensor_name,"ov8856") == 0) && (s_vendor_eeprom[i].module_id == MID_OFILM))
-				) {
-					pr_info("module found! probe continue!\n");
-					break;
-				} else if ((strcmp(slave_info->sensor_name,"ov5695_avc") == 0)) {
-					s_vendor_eeprom[i].module_id = MID_AVC;
-					pr_info("AVC module found! probe continue!\n");
-					break;
-				}
-			}
-		}
-		if (i >= CAMERA_VENDOR_EEPROM_COUNT_MAX) {
-			pr_err("module not found! probe break!\n");
-			rc = -EFAULT;
-			goto free_slave_info;
-		}
-}
-#endif
 	pr_err("enter msm_sensor_driver_probe after lenovo");
 
 	/* Print slave info */
@@ -987,10 +877,8 @@ int32_t msm_sensor_driver_probe(void *setting,
 		slave_info->sensor_init_params.position);
 	CDBG("mount %d",
 		slave_info->sensor_init_params.sensor_mount_angle);
-#if !defined(CONFIG_MACH_LENOVO_TB8703) && !defined(CONFIG_MACH_LENOVO_TBX704) && !defined (CONFIG_MACH_LENOVO_TB8704) && !defined (CONFIG_MACH_LENOVO_TB8804)
 	CDBG("bypass video node creation %d",
 		slave_info->bypass_video_node_creation);
-#endif
 	/* Validate camera id */
 	if (slave_info->camera_id >= MAX_CAMERAS) {
 		pr_err("failed: invalid camera id %d max %d",
@@ -1157,10 +1045,8 @@ CSID_TG:
 
 	pr_err("%s probe succeeded", slave_info->sensor_name);
 
-#if !defined(CONFIG_MACH_LENOVO_TB8703) && !defined(CONFIG_MACH_LENOVO_TBX704) && !defined (CONFIG_MACH_LENOVO_TB8704) && !defined (CONFIG_MACH_LENOVO_TB8804)
 	s_ctrl->bypass_video_node_creation =
 		slave_info->bypass_video_node_creation;
-#endif
 
 	/*
 	 * Update the subdevice id of flash-src based on availability in kernel.
@@ -1214,10 +1100,6 @@ CSID_TG:
 
 	msm_sensor_fill_sensor_info(s_ctrl, probed_info, entity_name);
 
-#if defined(CONFIG_MACH_LENOVO_TB8703) || defined(CONFIG_MACH_LENOVO_TBX704) || defined (CONFIG_MACH_LENOVO_TB8704) ||defined (CONFIG_MACH_LENOVO_TB8804)
-	msm_sensor_init_device_name();
-	msm_sensor_set_module_info(s_ctrl);
-#endif
 
 	/*
 	 * Set probe succeeded flag to 1 so that no other camera shall

@@ -25,7 +25,7 @@
 #include <linux/input.h>
 #include <linux/firmware.h>
 #include <linux/completion.h>
-#if defined(CONFIG_MACH_LENOVO_TBX704) || defined (CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304)
 #include <linux/switch.h>
 #include "msm8x16-wcd.h"
 #else
@@ -34,9 +34,6 @@
 #include "wcd-mbhc-v2.h"
 #endif
 #include "wcdcal-hwdep.h"
-#ifdef CONFIG_HEADSET_EUO_US_SWITCH_P3592
-#include "ts3a225e.h"
-#endif
 
 #define WCD_MBHC_JACK_MASK (SND_JACK_HEADSET | SND_JACK_OC_HPHL | \
 			   SND_JACK_OC_HPHR | SND_JACK_LINEOUT | \
@@ -51,16 +48,12 @@
 #define HS_DETECT_PLUG_TIME_MS (3 * 1000)
 #define SPECIAL_HS_DETECT_TIME_MS (2 * 1000)
 #define MBHC_BUTTON_PRESS_THRESHOLD_MIN 250
-#if defined(CONFIG_MACH_LENOVO_TBX704) || defined (CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304)
 #define GND_MIC_SWAP_THRESHOLD 2
 #else
 #define GND_MIC_SWAP_THRESHOLD 4
 #endif
-#if defined(CONFIG_MACH_LENOVO_TB8504) 
-#define WCD_FAKE_REMOVAL_MIN_PERIOD_MS 300//lc mike_zhu 20170607   100
-#else
 #define WCD_FAKE_REMOVAL_MIN_PERIOD_MS 100
-#endif
 #define HS_VREF_MIN_VAL 1400
 #define FW_READ_ATTEMPTS 15
 #define FW_READ_TIMEOUT 4000000
@@ -71,15 +64,12 @@
 #define ANC_DETECT_RETRY_CNT 7
 #define WCD_MBHC_SPL_HS_CNT  2
 
-#if defined(CONFIG_MACH_LENOVO_TBX704) || defined (CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304)
 #define US_EU_PULL_DOWN  0
 #endif
 
-#if  defined(CONFIG_MACH_LENOVO_TB8504) || defined(CONFIG_MACH_LENOVO_TB8704)
-static int pa_on_flag = 0;
-#endif
 static int det_extn_cable_en;
-#if defined(CONFIG_MACH_LENOVO_TBX704) || defined (CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304)
 static int 	is_report=0;
 #endif
 module_param(det_extn_cable_en, int,
@@ -93,13 +83,13 @@ enum wcd_mbhc_cs_mb_en_flag {
 	WCD_MBHC_EN_NONE,
 };
 
-#if defined(CONFIG_MACH_LENOVO_TBX704) || defined (CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304)
 static struct switch_dev accdet_data;
 #endif
 static void wcd_mbhc_jack_report(struct wcd_mbhc *mbhc,
 				struct snd_soc_jack *jack, int status, int mask)
 {
-#if defined(CONFIG_MACH_LENOVO_TBX704) || defined (CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304)
 	if(!status && (jack->jack->type&WCD_MBHC_JACK_MASK)){
 		switch_set_state(&accdet_data,0);
 	}else if(jack->jack->type&WCD_MBHC_JACK_MASK){
@@ -386,7 +376,7 @@ out_micb_en:
 			hphlocp_off_report(mbhc, SND_JACK_OC_HPHL);
 		clear_bit(WCD_MBHC_EVENT_PA_HPHL, &mbhc->event_state);
 		/* check if micbias is enabled */
-#if defined(CONFIG_MACH_LENOVO_TBX704) || defined (CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304)
 		if(!micbias1)
 #endif
 		{
@@ -408,7 +398,7 @@ out_micb_en:
 			hphrocp_off_report(mbhc, SND_JACK_OC_HPHR);
 		clear_bit(WCD_MBHC_EVENT_PA_HPHR, &mbhc->event_state);
 		/* check if micbias is enabled */
-#if defined(CONFIG_MACH_LENOVO_TBX704) || defined (CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304)
 		if(!micbias1)
 #endif
 		{
@@ -563,12 +553,6 @@ int wcd_mbhc_get_impedance(struct wcd_mbhc *mbhc, uint32_t *zl,
 	*zr = mbhc->zr;
 
 	if (*zl && *zr)
-#ifdef CONFIG_MACH_LENOVO_KUNTAO
-		if (*zl > 20000 && *zr > 20000) {
-			pr_debug("%s headset type is selfie stick\n", __func__);
-			return 1;
-		} else
-#endif
 		return 0;
 	else
 		return -EINVAL;
@@ -602,7 +586,7 @@ static void wcd_mbhc_hs_elec_irq(struct wcd_mbhc *mbhc, int irq_type,
 	}
 }
 
-#if defined(CONFIG_MACH_LENOVO_TBX704) || defined (CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304)
 extern int us_eu_pull_gpio;  //lsn_add
 #endif
 static void wcd_mbhc_report_plug(struct wcd_mbhc *mbhc, int insertion,
@@ -655,13 +639,11 @@ static void wcd_mbhc_report_plug(struct wcd_mbhc *mbhc, int insertion,
 			 jack_type, mbhc->hph_status);
 		wcd_mbhc_jack_report(mbhc, &mbhc->headset_jack,
 				mbhc->hph_status, WCD_MBHC_JACK_MASK);
-#if !defined(CONFIG_MACH_LENOVO_TB8504) //p3588 ext pa call ,don't off hph pa here
 		wcd_mbhc_set_and_turnoff_hph_padac(mbhc);
-#endif
 		hphrocp_off_report(mbhc, SND_JACK_OC_HPHR);
 		hphlocp_off_report(mbhc, SND_JACK_OC_HPHL);
 		mbhc->current_plug = MBHC_PLUG_TYPE_NONE;
-#if defined(CONFIG_MACH_LENOVO_TBX704) || defined (CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304)
 		gpio_set_value_cansleep(us_eu_pull_gpio, US_EU_PULL_DOWN);
 #endif
 	} else {
@@ -752,11 +734,7 @@ static void wcd_mbhc_report_plug(struct wcd_mbhc *mbhc, int insertion,
 				(mbhc->zr > mbhc->mbhc_cfg->linein_th &&
 				 mbhc->zr < MAX_IMPED) &&
 				(jack_type == SND_JACK_HEADPHONE)) {
-#ifdef CONFIG_MACH_LENOVO_TB8703
-				jack_type = SND_JACK_HEADSET;
-#else
 				jack_type = SND_JACK_LINEOUT;
-#endif
 				mbhc->current_plug = MBHC_PLUG_TYPE_HIGH_HPH;
 				if (mbhc->hph_status) {
 					mbhc->hph_status &= ~(SND_JACK_HEADSET |
@@ -779,10 +757,6 @@ static void wcd_mbhc_report_plug(struct wcd_mbhc *mbhc, int insertion,
 		wcd_mbhc_jack_report(mbhc, &mbhc->headset_jack,
 				    (mbhc->hph_status | SND_JACK_MECHANICAL),
 				    WCD_MBHC_JACK_MASK);
-#if  defined(CONFIG_MACH_LENOVO_TB8504) || defined(CONFIG_MACH_LENOVO_TB8704)
-		pr_debug("%s: leave hph_status %x,pa_on_flag=%d\n", __func__, mbhc->hph_status,pa_on_flag);
-		if (!pa_on_flag)
-#endif
 		wcd_mbhc_clr_and_turnon_hph_padac(mbhc);
 	}
 	pr_debug("%s: leave hph_status %x\n", __func__, mbhc->hph_status);
@@ -887,12 +861,12 @@ static void wcd_mbhc_find_plug_and_report(struct wcd_mbhc *mbhc,
 
 	if (mbhc->current_plug == plug_type) {
 		pr_debug("%s: cable already reported, exit\n", __func__);
-#if defined(CONFIG_MACH_LENOVO_TBX704) || defined (CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304)
 		is_report=1;
 #endif
 		goto exit;
 	}
-#if defined(CONFIG_MACH_LENOVO_TBX704) || defined (CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304)
 	is_report=1;
 #endif
 	if (plug_type == MBHC_PLUG_TYPE_HEADPHONE) {
@@ -907,24 +881,7 @@ static void wcd_mbhc_find_plug_and_report(struct wcd_mbhc *mbhc,
 						SND_JACK_HEADPHONE);
 			if (mbhc->current_plug == MBHC_PLUG_TYPE_HEADSET)
 				wcd_mbhc_report_plug(mbhc, 0, SND_JACK_HEADSET);
-#ifdef CONFIG_MACH_LENOVO_KUNTAO
-		if (mbhc->impedance_detect) {
-			int impe;
-			if (mbhc->impedance_detect &&
-					mbhc->mbhc_cb->compute_impedance &&
-					(mbhc->mbhc_cfg->linein_th != 0))
-				mbhc->mbhc_cb->compute_impedance(mbhc,
-						&mbhc->zl, &mbhc->zr);
-			impe = wcd_mbhc_get_impedance(mbhc,
-					&mbhc->zl, &mbhc->zr);
-			if (impe)
-				wcd_mbhc_report_plug(mbhc, 1, SND_JACK_HEADSET);
-			else
-				wcd_mbhc_report_plug(mbhc, 1, SND_JACK_HEADSET);
-		}
-#else
 		wcd_mbhc_report_plug(mbhc, 1, SND_JACK_UNSUPPORTED);
-#endif
 	} else if (plug_type == MBHC_PLUG_TYPE_HEADSET) {
 		if (mbhc->mbhc_cfg->enable_anc_mic_detect)
 			anc_mic_found = wcd_mbhc_detect_anc_plug_type(mbhc);
@@ -941,11 +898,7 @@ static void wcd_mbhc_find_plug_and_report(struct wcd_mbhc *mbhc,
 	} else if (plug_type == MBHC_PLUG_TYPE_HIGH_HPH) {
 		if (mbhc->mbhc_cfg->detect_extn_cable) {
 			/* High impedance device found. Report as LINEOUT */
-#ifdef CONFIG_MACH_LENOVO_TB8703
-			wcd_mbhc_report_plug(mbhc, 1, SND_JACK_HEADSET);
-#else
 			wcd_mbhc_report_plug(mbhc, 1, SND_JACK_LINEOUT);
-#endif
 			pr_debug("%s: setup mic trigger for further detection\n",
 				 __func__);
 
@@ -964,11 +917,7 @@ static void wcd_mbhc_find_plug_and_report(struct wcd_mbhc *mbhc,
 			wcd_mbhc_hs_elec_irq(mbhc, WCD_MBHC_ELEC_HS_INS,
 					     true);
 		} else {
-#ifdef CONFIG_MACH_LENOVO_TB8703
-			wcd_mbhc_report_plug(mbhc, 1, SND_JACK_HEADSET);
-#else
 			wcd_mbhc_report_plug(mbhc, 1, SND_JACK_LINEOUT);
-#endif
 		}
 	} else {
 		WARN(1, "Unexpected current plug_type %d, plug_type %d\n",
@@ -1077,13 +1026,11 @@ static bool wcd_is_special_headset(struct wcd_mbhc *mbhc)
 
 	WCD_MBHC_REG_READ(WCD_MBHC_HS_COMP_RESULT, hs_comp_res);
 	while (!is_spl_hs)  {
-#ifndef CONFIG_HEADSET_EUO_US_SWITCH_P3592  
 		if (mbhc->hs_detect_work_stop) {
 			pr_debug("%s: stop requested: %d\n", __func__,
 					mbhc->hs_detect_work_stop);
 			break;
 		}
-#endif
 		delay = delay + 50;
 		if (mbhc->mbhc_cb->mbhc_common_micb_ctrl) {
 			mbhc->mbhc_cb->mbhc_common_micb_ctrl(codec,
@@ -1194,10 +1141,6 @@ static void wcd_enable_mbhc_supply(struct wcd_mbhc *mbhc,
 							WCD_MBHC_EN_CS);
 		} else if (plug_type == MBHC_PLUG_TYPE_HEADPHONE) {
 			wcd_enable_curr_micbias(mbhc, WCD_MBHC_EN_CS);
-#ifdef CONFIG_MACH_LENOVO_KUNTAO
-		} else if (plug_type == MBHC_PLUG_TYPE_GND_MIC_SWAP) {
-			wcd_enable_curr_micbias(mbhc, WCD_MBHC_EN_CS);
-#endif
 		} else {
 			wcd_enable_curr_micbias(mbhc, WCD_MBHC_EN_NONE);
 		}
@@ -1251,7 +1194,7 @@ exit:
 	return spl_hs;
 }
 
-#if defined(CONFIG_MACH_LENOVO_TBX704) || defined (CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304)
 static int enable_spk_ext_pa(struct snd_soc_codec *codec, int type)
 {
 	struct snd_soc_card *card = codec->component.card;
@@ -1324,10 +1267,7 @@ static void wcd_correct_swch_plug(struct work_struct *work)
 	int rc, spl_hs_count = 0;
 	int cross_conn;
 	int try = 0;
-#ifdef CONFIG_MACH_LENOVO_KUNTAO
-	int apple_detect_count = 0;
-#endif
-#if defined(CONFIG_MACH_LENOVO_TBX704) || defined (CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304)
 	int try_tmp=0;
 	int ear_pa_status=0;
 	int spe_pa_status=0;
@@ -1344,7 +1284,7 @@ static void wcd_correct_swch_plug(struct work_struct *work)
 	 * is handled with ref-counts by individual codec drivers, there is
 	 * no need to enabale micbias/pullup here
 	 */
-#if defined(CONFIG_MACH_LENOVO_TBX704) || defined (CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304)
 	is_report = 0;
 	spe_pa_status=enable_spk_ext_pa(codec,2);
 	if (mbhc->mbhc_cb->hph_pa_on_status)
@@ -1394,26 +1334,6 @@ static void wcd_correct_swch_plug(struct work_struct *work)
 			plug_type = MBHC_PLUG_TYPE_INVALID;
 	}
 
-#if defined(CONFIG_MACH_LENOVO_TB8704)
-	if (mbhc->mbhc_cb->hph_pa_on_status) {
-		pa_on_flag = mbhc->mbhc_cb->hph_pa_on_status(codec);
-		if (pa_on_flag) {
-			gpio_set_value_cansleep(6, false);
-			gpio_set_value_cansleep(134, false);
-			wcd_mbhc_set_and_turnoff_hph_padac(mbhc);
-		}
-	}
-#endif
-#if defined(CONFIG_MACH_LENOVO_TB8504)
-	if (mbhc->mbhc_cb->hph_pa_on_status) {
-		pa_on_flag = mbhc->mbhc_cb->hph_pa_on_status(codec);
-		if (pa_on_flag) {
-			gpio_set_value_cansleep(20, false);
-			gpio_set_value_cansleep(24, false);
-			wcd_mbhc_set_and_turnoff_hph_padac(mbhc);
-		}
-	}
-#endif
 	do {
 		cross_conn = wcd_check_cross_conn(mbhc);
 		try++;
@@ -1431,7 +1351,6 @@ static void wcd_correct_swch_plug(struct work_struct *work)
 		goto correct_plug_type;
 	}
 
-#if !(defined CONFIG_MACH_LENOVO_TB8704 || defined CONFIG_MACH_LENOVO_TB8504)
 	if ((plug_type == MBHC_PLUG_TYPE_HEADSET ||
 	     plug_type == MBHC_PLUG_TYPE_HEADPHONE) &&
 	    (!wcd_swch_level_remove(mbhc))) {
@@ -1439,7 +1358,6 @@ static void wcd_correct_swch_plug(struct work_struct *work)
 		wcd_mbhc_find_plug_and_report(mbhc, plug_type);
 		WCD_MBHC_RSC_UNLOCK(mbhc);
 	}
-#endif
 
 correct_plug_type:
 
@@ -1459,20 +1377,6 @@ correct_plug_type:
 							mbhc->codec);
 				mbhc->micbias_enable = false;
 			}
-#if defined(CONFIG_MACH_LENOVO_TB8704)
-			if (pa_on_flag) {
-				wcd_mbhc_clr_and_turnon_hph_padac(mbhc);
-				gpio_set_value_cansleep(6, true);
-				gpio_set_value_cansleep(134, true);
-			}
-#endif
-#if defined(CONFIG_MACH_LENOVO_TB8504)
-			if (pa_on_flag) {
-				wcd_mbhc_clr_and_turnon_hph_padac(mbhc);
-				gpio_set_value_cansleep(20, true);
-				gpio_set_value_cansleep(24, true);
-			}
-#endif
 			goto exit;
 		}
 		if (mbhc->btn_press_intr) {
@@ -1499,20 +1403,6 @@ correct_plug_type:
 							mbhc->codec);
 				mbhc->micbias_enable = false;
 			}
-#if defined(CONFIG_MACH_LENOVO_TB8704)
-			if (pa_on_flag) {
-				wcd_mbhc_clr_and_turnon_hph_padac(mbhc);
-				gpio_set_value_cansleep(6, true);
-				gpio_set_value_cansleep(134, true);
-			}
-#endif
-#if defined(CONFIG_MACH_LENOVO_TB8504)
-			if (pa_on_flag) {
-				wcd_mbhc_clr_and_turnon_hph_padac(mbhc);
-				gpio_set_value_cansleep(20, true);
-				gpio_set_value_cansleep(24, true);
-			}
-#endif
 			goto exit;
 		}
 		WCD_MBHC_REG_READ(WCD_MBHC_HS_COMP_RESULT, hs_comp_res);
@@ -1520,19 +1410,6 @@ correct_plug_type:
 		pr_debug("%s: hs_comp_res: %x\n", __func__, hs_comp_res);
 		if (mbhc->mbhc_cb->hph_pa_on_status)
 			is_pa_on = mbhc->mbhc_cb->hph_pa_on_status(codec);
-#if defined(CONFIG_MACH_LENOVO_TB8504)
-if(is_pa_on)
-
-{
-			gpio_set_value_cansleep(20, false);
-			gpio_set_value_cansleep(24, false);
-			wcd_mbhc_set_and_turnoff_hph_padac(mbhc);
-if (mbhc->mbhc_cb->hph_pa_on_status)
-			is_pa_on = mbhc->mbhc_cb->hph_pa_on_status(codec);
-pr_debug("%s: is_pa_on: again ----%x\n", __func__, is_pa_on);
-
-}
-#endif
 
 		/*
 		 * instead of hogging system by contineous polling, wait for
@@ -1569,11 +1446,7 @@ pr_debug("%s: is_pa_on: again ----%x\n", __func__, is_pa_on);
 					 */
 					pr_debug("%s: switch didnt work\n",
 						  __func__);
-#ifdef CONFIG_MACH_LENOVO_TB8703
-					plug_type = MBHC_PLUG_TYPE_HEADPHONE;
-#else
 					plug_type = MBHC_PLUG_TYPE_GND_MIC_SWAP;
-#endif
 					goto report;
 				} else {
 					plug_type = MBHC_PLUG_TYPE_GND_MIC_SWAP;
@@ -1607,20 +1480,15 @@ pr_debug("%s: is_pa_on: again ----%x\n", __func__, is_pa_on);
 
 		WCD_MBHC_REG_READ(WCD_MBHC_HPHL_SCHMT_RESULT, hphl_sch);
 		WCD_MBHC_REG_READ(WCD_MBHC_MIC_SCHMT_RESULT, mic_sch);
-#if defined(CONFIG_MACH_LENOVO_TBX704) || defined (CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304)
 		pr_debug("%s:liu hphl_sch=%d,mic_sch=%d,hs_comp_res=%d,plug_type=%d\n", __func__,hphl_sch,mic_sch,hs_comp_res,plug_type);
 #endif
 		if (hs_comp_res && !(hphl_sch || mic_sch)) {
 			pr_debug("%s: cable is extension cable\n", __func__);
 			plug_type = MBHC_PLUG_TYPE_HIGH_HPH;
 			wrk_complete = true;
-#if defined(CONFIG_MACH_LENOVO_TBX704) || defined (CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304)
 			try_tmp++;
-#endif
-#ifdef CONFIG_MACH_LENOVO_KUNTAO
-			if (apple_detect_count == 5)
-				break;
-			++apple_detect_count;
 #endif
 		} else {
 			pr_debug("%s: cable might be headset: %d\n", __func__,
@@ -1648,7 +1516,7 @@ pr_debug("%s: is_pa_on: again ----%x\n", __func__, is_pa_on);
 			}
 			wrk_complete = false;
 		}
-#if defined(CONFIG_MACH_LENOVO_TBX704) || defined (CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304)
 		if ((plug_type == MBHC_PLUG_TYPE_HIGH_HPH) && (try_tmp==3))
 		{
 			pr_debug("%s:liu MBHC_PLUG_TYPE_HIGH_HPH\n", __func__);
@@ -1679,37 +1547,11 @@ pr_debug("%s: is_pa_on: again ----%x\n", __func__, is_pa_on);
 
 	if (plug_type == MBHC_PLUG_TYPE_HIGH_HPH &&
 		(!det_extn_cable_en)) {
-#ifdef CONFIG_MACH_LENOVO_KUNTAO
-		// it will report as selfie stick, althouth type is GND_MIC_SWAP
-		// in the wcd_mbhc_find_plug_and_report, impedance will be read
-		// to judge if it is a selfie stick
-		wcd_mbhc_find_plug_and_report(mbhc,
-				MBHC_PLUG_TYPE_GND_MIC_SWAP);
-#endif
 		if (wcd_is_special_headset(mbhc)) {
 			pr_debug("%s: Special headset found %d\n",
 					__func__, plug_type);
 			plug_type = MBHC_PLUG_TYPE_HEADSET;
 			goto report;
-#ifdef CONFIG_MACH_LENOVO_KUNTAO
-		} else {
-			if (mbhc->impedance_detect) {
-				int impe;
-				if (mbhc->impedance_detect &&
-					mbhc->mbhc_cb->compute_impedance &&
-					(mbhc->mbhc_cfg->linein_th != 0))
-					mbhc->mbhc_cb->compute_impedance(mbhc,
-						&mbhc->zl, &mbhc->zr);
-					impe = wcd_mbhc_get_impedance(mbhc,
-						&mbhc->zl, &mbhc->zr);
-					if (impe == 1) {
-						pr_debug("%s: swap headset found %d\n",
-							__func__, plug_type);
-						plug_type = MBHC_PLUG_TYPE_GND_MIC_SWAP;
-						goto report;
-					}
-			}
-#endif
 		}
 	}
 
@@ -1761,7 +1603,7 @@ exit:
 		mbhc->mbhc_cb->hph_pull_down_ctrl(codec, true);
 
 	mbhc->mbhc_cb->lock_sleep(mbhc, false);
-#if defined(CONFIG_MACH_LENOVO_TBX704) || defined (CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304)
 	if(is_report==0||(wcd_swch_level_remove(mbhc)))
 		{
 			enable_spk_ext_pa(codec,spe_pa_status);
@@ -1780,7 +1622,6 @@ exit:
 }
 
 /* called under codec_resource_lock acquisition */
-#ifndef CONFIG_HEADSET_EUO_US_SWITCH_P3592
 static void wcd_mbhc_detect_plug_type(struct wcd_mbhc *mbhc)
 {
 	struct snd_soc_codec *codec = mbhc->codec;
@@ -1808,92 +1649,6 @@ static void wcd_mbhc_detect_plug_type(struct wcd_mbhc *mbhc)
 	wcd_schedule_hs_detect_plug(mbhc, &mbhc->correct_plug_swch);
 	pr_debug("%s: leave\n", __func__);
 }
-#else //P3592_PCB
-static void wcd_mbhc_detect_plug_type(struct wcd_mbhc *mbhc)
-{
-    struct snd_soc_codec *codec = mbhc->codec;
-    bool micbias1 = false;
-#ifdef CONFIG_HEADSET_EUO_US_SWITCH_P3592  //P3592_PCB
-    enum wcd_mbhc_plug_type plug_type;
-	u8 ts3a225e_reg[7] = {0};
-#endif
-
-    pr_info("%s: enter\n", __func__);
-    WCD_MBHC_RSC_ASSERT_LOCKED(mbhc);
-
-#ifdef CONFIG_HEADSET_EUO_US_SWITCH_P3592  //P3592_PCB
-       pr_info("%s: start ts3a225e detect\n", __func__);
-       msleep(300);
-       ts3a225e_write_byte(0x04, 0x01);
-       msleep(500);
-       ts3a225e_read_byte(0x02, &ts3a225e_reg[1]);
-       ts3a225e_read_byte(0x03, &ts3a225e_reg[2]);
-       ts3a225e_read_byte(0x05, &ts3a225e_reg[4]);
-       ts3a225e_read_byte(0x06, &ts3a225e_reg[5]);
-       pr_info("%s: ts3a225e reg 0x02 = 0x%x\n", __func__, ts3a225e_reg[1]);
-       pr_info("%s: ts3a225e reg 0x03 = 0x%x\n", __func__, ts3a225e_reg[2]);
-       pr_info("%s: ts3a225e reg 0x05 = 0x%x\n", __func__, ts3a225e_reg[4]);
-       pr_info("%s: ts3a225e reg 0x06 = 0x%x\n", __func__, ts3a225e_reg[5]);
-
-       if (ts3a225e_reg[5] == 0x01) {
-            /* LSCH MOD for Support Selfie Stick @duanlongfei 20170322 Start */
-            if ((ts3a225e_reg[4] & 0x3f) == 0)
-            {
-                pr_info("%s: HEADPHONE 3-pole \n",__func__);
-                plug_type = MBHC_PLUG_TYPE_HEADPHONE;
-            }
-            else
-            {
-                pr_info("%s: Selfie Stick \n",__func__);
-                plug_type = MBHC_PLUG_TYPE_HEADSET;
-            }
-            /* LSCH MOD for Support Selfie Stick @duanlongfei 20170322 End */
-            ts3a225e_write_byte(0x02, 0x07);
-            /* LCSH MOD force switch to CITA mode @duanlongfei 20170221 */
-            ts3a225e_write_byte(0x03, 0x92);
-            //goto exit; 
-       } else if (ts3a225e_reg[5] == 0x02) {
-            pr_info("%s: HEADSET 4-pole \n",__func__);
-            plug_type = MBHC_PLUG_TYPE_HEADSET;
-       } else {
-            pr_info("%s: ts3a225e detect fail\n", __func__);
-       }
-#endif
-
-    if (mbhc->mbhc_cb->hph_pull_down_ctrl)
-        mbhc->mbhc_cb->hph_pull_down_ctrl(codec, false);
-
-    if (mbhc->mbhc_cb->micbias_enable_status)
-        micbias1 = mbhc->mbhc_cb->micbias_enable_status(mbhc,
-                                                        MIC_BIAS_1);
-
-    if (mbhc->mbhc_cb->set_cap_mode)
-        mbhc->mbhc_cb->set_cap_mode(codec, micbias1, true);
-
-    if (mbhc->mbhc_cb->mbhc_micbias_control)
-        mbhc->mbhc_cb->mbhc_micbias_control(codec, MIC_BIAS_2,
-                                            MICB_ENABLE);
-    else
-        wcd_enable_curr_micbias(mbhc, WCD_MBHC_EN_MB);
-
-    /* Re-initialize button press completion object */
-
-//exit:
-    if (plug_type == MBHC_PLUG_TYPE_HEADSET ||
-        plug_type == MBHC_PLUG_TYPE_HEADPHONE) {
-        pr_debug("%s: report plug_type = %d \n",__func__,plug_type);
-        wcd_mbhc_find_plug_and_report(mbhc, plug_type);
-#ifndef CONFIG_HEADSET_EUO_US_SWITCH_P3592
-        reinit_completion(&mbhc->btn_press_compl);
-        wcd_schedule_hs_detect_plug(mbhc, &mbhc->correct_plug_swch);
-#endif
-    } else {
-        reinit_completion(&mbhc->btn_press_compl);
-        wcd_schedule_hs_detect_plug(mbhc, &mbhc->correct_plug_swch);
-    }
-    pr_debug("%s: leave\n", __func__);
-}
-#endif
 static void wcd_mbhc_swch_irq_handler(struct wcd_mbhc *mbhc)
 {
 	bool detection_type = false;
@@ -1926,10 +1681,6 @@ static void wcd_mbhc_swch_irq_handler(struct wcd_mbhc *mbhc)
 
 	if ((mbhc->current_plug == MBHC_PLUG_TYPE_NONE) &&
 	    detection_type) {
-#ifdef CONFIG_MACH_LENOVO_KUNTAO
-		/* delay detection for debounce */
-		msleep(500);
-#endif
 
 		/* Make sure MASTER_BIAS_CTL is enabled */
 		mbhc->mbhc_cb->mbhc_bias(codec, true);
@@ -1982,7 +1733,7 @@ static void wcd_mbhc_swch_irq_handler(struct wcd_mbhc *mbhc)
 			WCD_MBHC_REG_UPDATE_BITS(WCD_MBHC_ELECT_DETECTION_TYPE,
 						 1);
 			WCD_MBHC_REG_UPDATE_BITS(WCD_MBHC_ELECT_SCHMT_ISRC, 0);
-#if defined(CONFIG_MACH_LENOVO_TB8703) || defined(CONFIG_MACH_LENOVO_TBX704) || defined(CONFIG_MACH_LENOVO_TB8704) || defined (CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304)
 			wcd_mbhc_report_plug(mbhc, 0, SND_JACK_HEADPHONE);
 #else
 			wcd_mbhc_report_plug(mbhc, 0, SND_JACK_LINEOUT);
@@ -2013,11 +1764,7 @@ static void wcd_mbhc_swch_irq_handler(struct wcd_mbhc *mbhc)
 			WCD_MBHC_REG_UPDATE_BITS(WCD_MBHC_ELECT_DETECTION_TYPE,
 						 1);
 			WCD_MBHC_REG_UPDATE_BITS(WCD_MBHC_ELECT_SCHMT_ISRC, 0);
-#ifdef CONFIG_MACH_LENOVO_TB8703
-			wcd_mbhc_report_plug(mbhc, 0, SND_JACK_HEADSET);
-#else
 			wcd_mbhc_report_plug(mbhc, 0, SND_JACK_LINEOUT);
-#endif
 		} else if (mbhc->current_plug == MBHC_PLUG_TYPE_ANC_HEADPHONE) {
 			wcd_mbhc_hs_elec_irq(mbhc, WCD_MBHC_ELEC_HS_REM, false);
 			wcd_mbhc_hs_elec_irq(mbhc, WCD_MBHC_ELEC_HS_INS, false);
@@ -2033,7 +1780,7 @@ static void wcd_mbhc_swch_irq_handler(struct wcd_mbhc *mbhc)
 		/* Disable HW FSM */
 		WCD_MBHC_REG_UPDATE_BITS(WCD_MBHC_FSM_EN, 0);
 		WCD_MBHC_REG_UPDATE_BITS(WCD_MBHC_BTN_ISRC_CTL, 0);
-#if !defined(CONFIG_MACH_LENOVO_TBX704) && !defined (CONFIG_MACH_LENOVO_TBX304)
+#if !defined(CONFIG_MACH_LENOVO_TBX304)
 		wcd_mbhc_hs_elec_irq(mbhc, WCD_MBHC_ELEC_HS_INS, false);
 		wcd_mbhc_hs_elec_irq(mbhc, WCD_MBHC_ELEC_HS_REM, false);
 #endif
@@ -2268,13 +2015,8 @@ report_unplug:
 	wcd_cancel_hs_detect_plug(mbhc, &mbhc->correct_plug_swch);
 
 	pr_debug("%s: Report extension cable\n", __func__);
-#ifdef CONFIG_MACH_LENOVO_TB8703
-	wcd_mbhc_report_plug(mbhc, 1, SND_JACK_HEADSET);
-#else
 	wcd_mbhc_report_plug(mbhc, 1, SND_JACK_LINEOUT);
-#endif
 
-#if !defined(CONFIG_MACH_LENOVO_TB8504)//p3588 ext pa call,don't off hph pa here
 	/*
 	 * If PA is enabled HPHL schmitt trigger can
 	 * be unreliable, make sure to disable it
@@ -2282,7 +2024,6 @@ report_unplug:
 	if (test_bit(WCD_MBHC_EVENT_PA_HPHL,
 		&mbhc->event_state))
 		wcd_mbhc_set_and_turnoff_hph_padac(mbhc);
-#endif
 	/*
 	 * Disable HPHL trigger and MIC Schmitt triggers.
 	 * Setup for insertion detection.
@@ -2800,7 +2541,7 @@ int wcd_mbhc_init(struct wcd_mbhc *mbhc, struct snd_soc_codec *codec,
 	const char *hph_switch = "qcom,msm-mbhc-hphl-swh";
 	const char *gnd_switch = "qcom,msm-mbhc-gnd-swh";
 
-#if defined(CONFIG_MACH_LENOVO_TBX704) || defined (CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304)
 	accdet_data.name = "h2w";
 	accdet_data.index = 0;
 	accdet_data.state = 0;
@@ -2889,25 +2630,6 @@ int wcd_mbhc_init(struct wcd_mbhc *mbhc, struct snd_soc_codec *codec,
 		}
 
 
-#ifdef CONFIG_MACH_LENOVO_KUNTAO
-		ret = snd_jack_set_key(mbhc->button_jack.jack,
-				       SND_JACK_BTN_1,
-				       KEY_VOLUMEUP);
-		if (ret) {
-			pr_err("%s: Failed to set code for btn-1\n",
-				__func__);
-			return ret;
-		}
-
-		ret = snd_jack_set_key(mbhc->button_jack.jack,
-				       SND_JACK_BTN_2,
-				       KEY_VOLUMEDOWN);
-		if (ret) {
-			pr_err("%s: Failed to set code for btn-2\n",
-				__func__);
-			return ret;
-		}
-#endif
 
 		set_bit(INPUT_PROP_NO_DUMMY_RELEASE,
 			mbhc->button_jack.jack->input_dev->propbit);
@@ -3030,7 +2752,7 @@ err_mbhc_sw_irq:
 		mbhc->mbhc_cb->register_notifier(codec, &mbhc->nblock, false);
 	mutex_destroy(&mbhc->codec_resource_lock);
 err:
-#if defined(CONFIG_MACH_LENOVO_TBX704) || defined (CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304)
 	switch_dev_unregister(&accdet_data);
 #endif
 	pr_debug("%s: leave ret %d\n", __func__, ret);
@@ -3054,7 +2776,7 @@ void wcd_mbhc_deinit(struct wcd_mbhc *mbhc)
 	if (mbhc->mbhc_cb && mbhc->mbhc_cb->register_notifier)
 		mbhc->mbhc_cb->register_notifier(codec, &mbhc->nblock, false);
 	mutex_destroy(&mbhc->codec_resource_lock);
-#if defined(CONFIG_MACH_LENOVO_TBX704) || defined (CONFIG_MACH_LENOVO_TBX304)
+#if defined(CONFIG_MACH_LENOVO_TBX304)
 	switch_dev_unregister(&accdet_data);
 #endif
 }
